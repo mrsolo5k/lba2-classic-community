@@ -3,7 +3,7 @@
 #include "CONTROL.H" /* Control_KeyHold (AskChoice_RequestDrive) */
 #include "DIRECTORIES.H"
 #include "DISTRIB.H"
-#include "FOLLOWCAM.H" /* FollowCamera, FollowCamInterior (Camera page) */
+#include "FOLLOWCAM.H"  /* FollowCamera, FollowCamInterior (Camera page) */
 #include "STICKSTEER.H" /* StickSteer (Controller page) */
 #include "INPUT.H"
 #include "ISOVIEW.H"   /* the interior view's scale, set by Init3DView */

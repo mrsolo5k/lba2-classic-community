@@ -15,8 +15,8 @@
 #include "../FOLLOWCAM.H"           // cam_* cvars and the camtrace toggle
 #include "../OPTIONS/OPTIONS_RUN.H" // Options_RegisterCommands (menutrace)
 #include "../PLAYACF.H"
-#include "../RETAILFIX.H" // fix_* cvars
-#include "../SCENEKEEP.H" // scene_keep
+#include "../RETAILFIX.H"  // fix_* cvars
+#include "../SCENEKEEP.H"  // scene_keep
 #include "../STICKSTEER.H" // pad_steer
 #include <POLYGON/POLYFILT.H>
 

@@ -10,9 +10,9 @@
 #include "RECORD.H"    /* Record_SeedHook: the boot scene load's seed on a replay */
 #include "RETAILFIX.H" /* RetailFix_On (DoDir: the Super Jetpack's turn coming down) */
 #include "SAVEGAME.H"
-#include "SCENEKEEP.H" /* SceneKeep, SCENE_KEEP_MAX: scenes kept as they were left (#538) */
+#include "SCENEKEEP.H"  /* SceneKeep, SCENE_KEEP_MAX: scenes kept as they were left (#538) */
 #include "STICKSTEER.H" /* StickSteer_Apply: the left stick points the way the hero walks */
-#include "ZONE_GEOM.H" // ZonePointInBox -- single source of truth for the zone box test
+#include "ZONE_GEOM.H"  // ZonePointInBox -- single source of truth for the zone box test
 
 #include <SYSTEM/LOG.H> // cubetrace
 

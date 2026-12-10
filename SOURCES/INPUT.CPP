@@ -205,7 +205,9 @@ static void PollInput(void) {
     GetJoys((U32 *)&TabKeys[256]);
     if (s_couchTriggers)
         Couch_TakeTriggers(); /* pad_couch owns the triggers in play */
-    GetInput(0);              // no norepeat keys
+    else
+        Couch_TakeMenuKeys(Dial_ScriptState() != 0);
+    GetInput(0); // no norepeat keys
     if (s_couchTriggers)
         Couch_AddInput(&Input);
     else

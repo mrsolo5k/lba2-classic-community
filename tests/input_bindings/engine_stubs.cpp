@@ -44,4 +44,5 @@ S32 Joystick_IsButtonScancode(U32) { return 0; }
 void Couch_TakeTriggers(void) {}
 void Couch_AddInput(U32 *) {}
 void Couch_MenuInput(U32 *, S32) {}
+void Couch_TakeMenuKeys(S32) {}
 S32 Dial_ScriptState(void) { return 0; }

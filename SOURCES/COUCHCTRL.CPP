@@ -75,6 +75,16 @@ void Couch_AddInput(U32 *input) {
     *input |= s_padInput;
 }
 
+void Couch_TakeMenuKeys(S32 inDialogue) {
+    if (!CouchActive() || !inDialogue)
+        return;
+    /* In a conversation B does nothing at all, not even turn the page, so a
+       stray press cannot hurry or skip what someone is saying. Only Start
+       skips. */
+    if (Joystick_TakeKey(K_GAMEPAD_B))
+        s_toggleWas = 1; /* held into play, it would toggle Discreet */
+}
+
 void Couch_MenuInput(U32 *input, S32 inDialogue) {
     S32 a, b;
 
@@ -97,9 +107,8 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
         *input |= I_RETURN;
     }
     if (b) {
-        /* In a conversation B does not skip: only Start does, so a stray
-           press does not throw away what someone was saying. Like any key
-           it still turns the page. */
+        /* In a conversation B was taken before the fold
+           (Couch_TakeMenuKeys), so it never gets here. */
         if (!a)
             *input &= ~I_RETURN;
         if (!inDialogue)

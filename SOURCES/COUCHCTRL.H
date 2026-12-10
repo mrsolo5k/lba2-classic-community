@@ -51,9 +51,12 @@ extern void Couch_TakeTriggers(void);
    buttons it took (RT throws, RB dodges, B is the behaviour key, LB
    recentres the camera). */
 extern void Couch_AddInput(U32 *input);
+/* Before the fold in every other poll: in a conversation (`inDialogue`) takes
+   B out of the pad's keys, so it does nothing there. */
+extern void Couch_TakeMenuKeys(S32 inDialogue);
 /* The same for every other poll (menus, inventory, dialogue, holomap): A
    confirms and B goes back, on every screen but a conversation
-   (`inDialogue`), where B does nothing and only Start skips. */
+   (`inDialogue`), where only Start skips. */
 extern void Couch_MenuInput(U32 *input, S32 inDialogue);
 
 /* What Couch_Update reads of the game, and what it asks of it. The caller

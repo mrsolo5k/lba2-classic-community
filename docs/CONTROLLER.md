@@ -54,11 +54,14 @@ steering is off, because the default pad walks on the triggers. The code is
 
 | Input | Behaviour |
 |-------|-----------|
-| Right trigger held | Sporty: he runs, the behaviour button jumps |
+| Right trigger | Sporty: he runs, the behaviour button jumps. A press runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
 | Behaviour-menu button (LB by default) | switches Discreet on and off; it stays on |
 | Neither trigger | the home behaviour: Discreet when it is on, Normal otherwise |
 
+- **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
+  default): with Toggle, running ends when the stick returns to centre or the left trigger
+  is pressed. The left trigger is always held, never toggled.
 - With both triggers down, the one pressed last has the say.
 - The triggers are taken from the bindings in play, so what they are bound to
   (forward and back by default) does not fire as well. Menus still see them.
@@ -175,7 +178,7 @@ completes names.
 | `cam_stick_max_x` / `cam_stick_max_y` | right-stick orbit / elevation speed ceiling (at sens 10) |
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
 | `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
-| `pad_couch` | couch controls on/off (see [Couch controls](#couch-controls)) |
+| `pad_couch` / `pad_couch_run` | couch controls on/off / run toggles (1) or holds (0) (see [Couch controls](#couch-controls)) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |
 | `cam_mouse_x` / `cam_mouse_y` | mouse orbit / elevation sensitivity (1-10) |

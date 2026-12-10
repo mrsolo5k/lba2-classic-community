@@ -33,6 +33,18 @@ static inline S32 Couch_HeldMode(S32 run, S32 fight, S32 runWas, S32 fightWas, S
     return COUCH_HELD_NONE;
 }
 
+/* Running with pad_couch_run at 1 (toggle): a press of the right trigger
+ * starts or stops it, and it stops by itself when he stops walking (the stick
+ * back at centre) or when the left trigger is pressed to fight. Returns whether
+ * he runs this frame; `latched` is the last frame's answer. */
+static inline S32 Couch_RunLatch(S32 latched, S32 runPressed, S32 moving, S32 fightPressed) {
+    if (runPressed)
+        latched = !latched;
+    if (!moving || fightPressed)
+        latched = 0;
+    return latched;
+}
+
 /* The behaviour a frame asks for: a held trigger's, else the home mode. */
 static inline S32 Couch_TargetBehaviour(S32 held, S32 discreetHome) {
     if (held == COUCH_HELD_RUN)

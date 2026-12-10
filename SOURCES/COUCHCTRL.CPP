@@ -12,15 +12,18 @@
    applies and what it does to the hero. */
 
 S32 CouchControls = 0;
+S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
 
-static S32 s_fight = 0;     /* left trigger, this poll */
-static S32 s_run = 0;       /* right trigger, this poll */
-static S32 s_fightWas = 0;  /* and as the last update saw them */
+static S32 s_fight = 0;    /* left trigger, this poll */
+static S32 s_run = 0;      /* right trigger, this poll */
+static S32 s_fightWas = 0; /* and as the last update saw them */
 static S32 s_runWas = 0;
 static S32 s_held = COUCH_HELD_NONE;
-static S32 s_discreet = 0;  /* the toggle: Discreet is the home mode */
-static S32 s_toggleWas = 0; /* the toggle's key, as the last update saw it */
-static S32 s_pending = -1; /* a behaviour asked for and not yet set */
+static S32 s_discreet = 0;    /* the toggle: Discreet is the home mode */
+static S32 s_toggleWas = 0;   /* the toggle's key, as the last update saw it */
+static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
+static S32 s_runEffWas = 0;   /* running, as the last update decided */
+static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
 
 static const T_SETTING CouchSettings[] = {
@@ -28,6 +31,10 @@ static const T_SETTING CouchSettings[] = {
      "With stick steering on, the triggers hold Sporty and Aggressive and the behaviour key toggles Discreet "
      "(0 = the behaviour menu, the original)",
      SETTING_RECORDED, SETTING_BEFORE(0), SETTING_ABSENT_BEFORE},
+    {"GamepadCouchRunToggle", NULL, "pad_couch_run", &CouchRunToggle, SETTING_TRUTHY, COUCH_RUN_TOGGLE_DEFAULT, 0, 1,
+     NULL, NULL, NULL, NULL,
+     "Couch controls: 1 = a right-trigger press runs until the hero stops, 0 = run while the trigger is held",
+     SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
 
@@ -48,12 +55,28 @@ void Couch_TakeTriggers(void) {
 
 S32 Couch_Update(void) {
     T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
-    S32 held, toggled, target;
+    S32 held, toggled, target, run;
 
     if (!CouchActive())
         return FALSE;
 
-    held = Couch_HeldMode(s_run, s_fight, s_runWas, s_fightWas, s_held);
+    if (CouchRunToggle) {
+        S16 lx, ly;
+        float fx, fy, dz;
+        JoystickGetLeftStick(&lx, &ly);
+        fx = (float)lx;
+        fy = (float)ly;
+        dz = (float)JoystickDeadzone;
+        s_runLatched = Couch_RunLatch(s_runLatched, s_run AND !s_runWas, (fx * fx + fy * fy) >= dz * dz,
+                                      s_fight AND !s_fightWas);
+        run = s_runLatched;
+    } else {
+        s_runLatched = 0;
+        run = s_run;
+    }
+
+    held = Couch_HeldMode(run, s_fight, s_runEffWas, s_fightWas, s_held);
+    s_runEffWas = run;
     toggled = (Input & I_COMPORTEMENT) AND !s_toggleWas;
     s_toggleWas = (Input & I_COMPORTEMENT) ? 1 : 0;
     s_runWas = s_run;
@@ -67,8 +90,7 @@ S32 Couch_Update(void) {
     }
 
     /* The conditions the original's direct behaviour keys (F5-F8) are held to. */
-    if (!(PtrComportement->Flags & CF_COMPORTEMENT) OR ptrobj->Obj.Body.Num == -1 OR(ptrobj->WorkFlags & SKATING)
-        OR ptrobj->Move != MOVE_MANUAL) {
+    if (!(PtrComportement->Flags & CF_COMPORTEMENT) OR ptrobj->Obj.Body.Num == -1 OR(ptrobj->WorkFlags & SKATING) OR ptrobj->Move != MOVE_MANUAL) {
         s_held = held;
         return TRUE;
     }

@@ -37,6 +37,16 @@ static void test_target_behaviour(void) {
     ASSERT_EQ_INT(COUCH_C_DISCRET, Couch_TargetBehaviour(COUCH_HELD_NONE, 1));
 }
 
+/* Toggle running: a press starts and stops it; stopping, or a fight press, ends it. */
+static void test_run_latch(void) {
+    ASSERT_EQ_INT(1, Couch_RunLatch(0, 1, 1, 0)); /* press while walking: runs */
+    ASSERT_EQ_INT(1, Couch_RunLatch(1, 0, 1, 0)); /* keeps running */
+    ASSERT_EQ_INT(0, Couch_RunLatch(1, 1, 1, 0)); /* press again: stops */
+    ASSERT_EQ_INT(0, Couch_RunLatch(1, 0, 0, 0)); /* stick back at centre: stops */
+    ASSERT_EQ_INT(0, Couch_RunLatch(1, 0, 1, 1)); /* fight pressed: stops */
+    ASSERT_EQ_INT(0, Couch_RunLatch(0, 1, 0, 0)); /* a press standing still does not stick */
+}
+
 static void test_only_the_everyday_four(void) {
     ASSERT_TRUE(Couch_IsEveryday(0) && Couch_IsEveryday(3));
     ASSERT_TRUE(!Couch_IsEveryday(4) && !Couch_IsEveryday(-1));
@@ -47,6 +57,7 @@ int main(void) {
     RUN_TEST(test_one_trigger);
     RUN_TEST(test_both_triggers_last_pressed_wins);
     RUN_TEST(test_target_behaviour);
+    RUN_TEST(test_run_latch);
     RUN_TEST(test_only_the_everyday_four);
     TEST_SUMMARY();
     return test_failures != 0;

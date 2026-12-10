@@ -52,7 +52,8 @@ Main Menu
 │       ├── Keyboard Config (14)
 │       ├── Configure gamepad [custom localized label]
 │       ├── Left stick: Steer / Classic [custom localized label]
-│       └── Behaviour: Triggers / Menu [custom localized label]
+│       ├── Behaviour: Triggers / Menu [custom localized label]
+│       └── Run: Toggle / Hold [custom localized label]
 └── Quit (75)
 ```
 
@@ -115,7 +116,7 @@ Flow: `RealGameMainMenu` (template) → `BuildGameMainMenu(firstloop)` → `Game
 - **Advanced options** (`GereAdvancedOptionsMenu`): toggles stereo handling, movie cameras, video playback size and subtitle display; includes the existing Detail Level slider; the Camera row opens the Camera page. The last row, More options, opens the new menu's More options page ([SOURCES/OPTIONS/](../SOURCES/OPTIONS/), [MENU_PLAN.md](plan/MENU_PLAN.md)): every tuning and experimental setting with no row elsewhere, Fix retail bugs and its fixes among them, read from the settings tables and written through `Settings_Apply`. Fullscreen moved to Display. The page has eight rows, which fill the screen at 640x480, so a new setting goes on a sub-page.
 - **Camera** (`GereCameraMenu`, `CameraMenu`): the outdoor camera (`FollowCamera`, Auto or Classic) and the indoor one (`FollowCamInterior`, Follow or Classic), two separate switches.
 - **Save/Load** (`SavedGameManagement`, `ChoosePlayerName`): Player name selection, save slots, `GameChoiceMenu[]`, `SavedConfirmMenu[]` for delete
-- **Controls** (`GereControllerMenu`, `ControllerMenu`): `MenuConfig` and `MenuGamepadConfig` edit gameplay bindings (both in [SOURCES/CONFIG.CPP](../SOURCES/CONFIG.CPP)); the last two rows toggle `StickSteer` ([SOURCES/STICKSTEER.H](../SOURCES/STICKSTEER.H)) and `CouchControls` ([SOURCES/COUCHCTRL.H](../SOURCES/COUCHCTRL.H)). The standalone legacy config tool remains in [SOURCES/CONFIG/](../SOURCES/CONFIG/).
+- **Controls** (`GereControllerMenu`, `ControllerMenu`): `MenuConfig` and `MenuGamepadConfig` edit gameplay bindings (both in [SOURCES/CONFIG.CPP](../SOURCES/CONFIG.CPP)); the last three rows toggle `StickSteer` ([SOURCES/STICKSTEER.H](../SOURCES/STICKSTEER.H)), `CouchControls` and `CouchRunToggle` ([SOURCES/COUCHCTRL.H](../SOURCES/COUCHCTRL.H)). The standalone legacy config tool remains in [SOURCES/CONFIG/](../SOURCES/CONFIG/).
 
 `OptionsMenu` marks the entire backdrop dirty after its screen backup. The backup resets dirty rectangles, so a mark made by the caller cannot cover the submenu's first present. Both the shaded in-game backdrop and the unshaded boot-menu backdrop must replace the preceding page in that present; otherwise the main menu's save thumbnail and rows remain visible outside the Options panel. `ui menu-main-options` reproduces this transition and compares every presented indexed pixel with the composed page; [the regression fixture](../tests/automation/test_ui_menu_main_options.sh) covers fresh and returning players, English and Spanish, and standard and widescreen resolutions.
 

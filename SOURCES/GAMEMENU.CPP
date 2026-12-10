@@ -114,6 +114,7 @@ S32 FlagShowEndDemo = FALSE;
 #define MENU_ID_PRESENT_FILTER 2122
 #define MENU_ID_STICK_STEER 2123
 #define MENU_ID_COUCH_CONTROLS 2124
+#define MENU_ID_COUCH_RUN 2125
 
 // Resolution sub-page rows occupy a reserved id range: row i carries id
 // MENU_ID_RESOLUTION_BASE + i, which BuildCustomMenuText and GereResolutionMenu
@@ -219,11 +220,12 @@ static U16 ResolutionMenu[4 + (1 + DISPLAY_MENU_MAX_ENTRIES) * 2];
 static S32 s_menuMarkRow = -1;
 
 // Controller submenu: split keyboard remap and gamepad remap under one parent
-// so adding the pad doesn't clutter the top-level Options screen. The last two
-// rows switch stick steering (STICKSTEER.H) and couch controls (COUCHCTRL.H).
+// so adding the pad doesn't clutter the top-level Options screen. The last
+// three rows switch stick steering (STICKSTEER.H), couch controls and how they
+// run (COUCHCTRL.H).
 U16 ControllerMenu[] = {
     0,   // selected
-    5,   // nb entries
+    6,   // nb entries
     260, // y center
     0,   // .dia num
 
@@ -237,6 +239,8 @@ U16 ControllerMenu[] = {
     MENU_ID_STICK_STEER,
     0,
     MENU_ID_COUCH_CONTROLS,
+    0,
+    MENU_ID_COUCH_RUN,
 };
 
 U16 LanguageMenu[] = {
@@ -547,6 +551,10 @@ static void BuildCustomMenuText(S32 num, char *string) {
 
     case MENU_ID_COUCH_CONTROLS:
         CopyUtf8ToCp850(string, 256, GetLocalizedMenuLabel(CouchControls ? MENU_LABEL_BEHAVIOUR_TRIGGERS : MENU_LABEL_BEHAVIOUR_MENU));
+        break;
+
+    case MENU_ID_COUCH_RUN:
+        CopyUtf8ToCp850(string, 256, GetLocalizedMenuLabel(CouchRunToggle ? MENU_LABEL_RUN_TOGGLE : MENU_LABEL_RUN_HOLD));
         break;
 
     case MENU_ID_TEXT_LANGUAGE:
@@ -3939,6 +3947,10 @@ S32 GereControllerMenu(void) {
 
         case MENU_ID_COUCH_CONTROLS:
             CouchControls ^= 1;
+            break;
+
+        case MENU_ID_COUCH_RUN:
+            CouchRunToggle ^= 1;
             break;
         }
     }

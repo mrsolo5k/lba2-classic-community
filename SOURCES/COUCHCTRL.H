@@ -10,8 +10,9 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * The original switches behaviour from a menu (or F5-F8 on the keyboard), and
  * the behaviour button does that behaviour's move. With pad_couch on:
  *
- * - holding the right trigger is Sporty: he runs, and the behaviour button
- *   jumps;
+ * - the right trigger is Sporty: he runs, and the behaviour button jumps.
+ *   By default a press starts it and it ends when he stops walking; with
+ *   pad_couch_run at 0 it lasts while the trigger is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;
  * - the behaviour-menu button (LB by default) switches Discreet on and off,
  *   and it stays on;
@@ -33,8 +34,13 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *
  * An enhancement: off by default. Off, none of this runs. */
 
+#define COUCH_RUN_TOGGLE_DEFAULT 1
+
 /* pad_couch: 1 picks the behaviour from the triggers and the toggle. */
 extern S32 CouchControls;
+/* pad_couch_run: 1 = a right-trigger press runs until he stops walking (the
+   stick back at centre) or the left trigger is pressed; 0 = runs while held. */
+extern S32 CouchRunToggle;
 
 /* The poll's hook, between the pad's poll and the bindings' fold: with the
    setting on, takes the triggers out of the bindings and keeps them here. */

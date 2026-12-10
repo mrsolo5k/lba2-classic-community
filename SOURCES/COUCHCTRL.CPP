@@ -1,10 +1,7 @@
-#include "C_EXTERN.H"
-#include "COMPORTE.H"
 #include "COUCHCTRL.H"
 #include "COUCHCTRL_MATH.H"
 #include "INPUT.H"
 #include "JOYSTICK.H"
-#include "OBJECT.H"
 #include "SETTINGS.H"
 #include "STICKSTEER.H"
 
@@ -43,7 +40,7 @@ static const T_SETTING CouchSettings[] = {
 /* Without stick steering the default pad walks on the triggers, so taking them
    would leave it no way forward: the triggers stay the bindings' then. */
 static S32 CouchActive(void) {
-    return CouchControls AND StickSteer AND JoystickIsPresent();
+    return CouchControls && StickSteer && JoystickIsPresent();
 }
 
 void Couch_TakeTriggers(void) {
@@ -55,22 +52,25 @@ void Couch_TakeTriggers(void) {
     Joystick_TakeTriggers(&s_fight, &s_run);
 }
 
-S32 Couch_Update(void) {
-    T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
+S32 Couch_Update(T_COUCH *c) {
     S32 held, toggled, target, run, actionPressed;
 
+    c->setBehaviour = -1;
+    c->showIcon = 0;
+
     if (!CouchActive())
-        return FALSE;
+        return 0;
 
     if (CouchRunToggle) {
         S16 lx, ly;
         float fx, fy, dz;
+
         JoystickGetLeftStick(&lx, &ly);
         fx = (float)lx;
         fy = (float)ly;
         dz = (float)JoystickDeadzone;
-        s_runLatched = Couch_RunLatch(s_runLatched, s_run AND !s_runWas, (fx * fx + fy * fy) >= dz * dz,
-                                      s_fight AND !s_fightWas);
+        s_runLatched = Couch_RunLatch(s_runLatched, s_run && !s_runWas, (fx * fx + fy * fy) >= dz * dz,
+                                      s_fight && !s_fightWas);
         run = s_runLatched;
     } else {
         s_runLatched = 0;
@@ -79,31 +79,31 @@ S32 Couch_Update(void) {
 
     held = Couch_HeldMode(run, s_fight, s_runEffWas, s_fightWas, s_held);
     s_runEffWas = run;
-    toggled = (Input & I_COMPORTEMENT) AND !s_toggleWas;
-    s_toggleWas = (Input & I_COMPORTEMENT) ? 1 : 0;
+    toggled = (c->input & I_COMPORTEMENT) && !s_toggleWas;
+    s_toggleWas = (c->input & I_COMPORTEMENT) ? 1 : 0;
     s_runWas = s_run;
     s_fightWas = s_fight;
-    actionPressed = (Input & I_ACTION_M) AND !s_actionWas;
-    s_actionWas = (Input & I_ACTION_M) ? 1 : 0;
+    actionPressed = (c->input & I_ACTION_M) && !s_actionWas;
+    s_actionWas = (c->input & I_ACTION_M) ? 1 : 0;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
        behaviour key keeps its menu, which is how the player leaves them. */
-    if (!Couch_IsEveryday(Comportement)) {
+    if (!Couch_IsEveryday(c->comportement)) {
         s_held = held;
-        return FALSE;
+        return 0;
     }
 
     /* The conditions the original's direct behaviour keys (F5-F8) are held to. */
-    if (!(PtrComportement->Flags & CF_COMPORTEMENT) OR ptrobj->Obj.Body.Num == -1 OR(ptrobj->WorkFlags & SKATING) OR ptrobj->Move != MOVE_MANUAL) {
+    if (!c->canChange) {
         s_held = held;
-        return TRUE;
+        return 1;
     }
 
     if (toggled)
         s_discreet ^= 1;
 
     target = Couch_TargetBehaviour(held, s_discreet);
-    if (held != s_held OR toggled) {
+    if (held != s_held || toggled) {
         s_pending = target;
         s_pendingIcon = toggled ? 1 : 0;
         s_hop = 0;
@@ -114,34 +114,29 @@ S32 Couch_Update(void) {
        Normal comes back once he has landed. */
     if (s_hop == 2) {
         s_hop = 1;
-    } else if (s_hop == 1 AND !(Jumping & 1023)) {
+    } else if (s_hop == 1 && !c->jumping) {
         s_hop = 0;
         if (s_pending < 0)
             s_pending = target;
     }
-    if (actionPressed AND s_pending < 0 AND !s_hop AND Couch_WantsHop(TRUE, held, s_discreet, Comportement) AND !(Jumping & 1023) AND !Pushing AND !FlagClimbing AND ptrobj->FlagAnim == ANIM_REPEAT AND !(ptrobj->WorkFlags & FALLING)) {
-        SaveTimer();
-        SetComportement(C_SPORTIF);
-        RestoreTimer();
-        s_hop = 2;
-    }
 
-    /* SetComportement starts the new behaviour standing, so it waits for a
-       jump, a punch or a fall to finish rather than cut it short. Jumping's
-       1024 is not a jump: Sporty sets it on every stride, ready for one. */
-    if (s_pending >= 0 AND !(Jumping & 1023) AND ptrobj->FlagAnim == ANIM_REPEAT AND !(ptrobj->WorkFlags & FALLING)) {
-        if (s_pending != Comportement) {
-            SaveTimer();
-            SetComportement((U8)s_pending);
-            if (s_pendingIcon)
-                IncrustComportement(Comportement);
-            RestoreTimer();
+    if (actionPressed && s_pending < 0 && !s_hop && Couch_WantsHop(1, held, s_discreet, c->comportement) &&
+        c->settled && c->canHop) {
+        c->setBehaviour = COUCH_C_SPORTIF;
+        s_hop = 2;
+    } else if (s_pending >= 0 && c->settled) {
+        /* SetComportement starts the new behaviour standing, so it waits for a
+           jump, a punch or a fall to finish rather than cut it short. */
+        if (s_pending != c->comportement) {
+            c->setBehaviour = s_pending;
+            c->showIcon = s_pendingIcon;
         }
         s_pending = -1;
         s_pendingIcon = 0;
     }
+
     s_held = held;
-    return TRUE;
+    return 1;
 }
 
 void Couch_ReadConfig(void) {

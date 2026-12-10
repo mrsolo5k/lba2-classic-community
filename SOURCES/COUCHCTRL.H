@@ -48,11 +48,28 @@ extern S32 CouchRunToggle;
    setting on, takes the triggers out of the bindings and keeps them here. */
 extern void Couch_TakeTriggers(void);
 
+/* What Couch_Update reads of the game, and what it asks of it. The caller
+   fills it from the game's state and sets the behaviour it names, so this
+   module needs none of the game's globals. */
+typedef struct {
+    U32 input;        /* Input */
+    S32 comportement; /* Comportement */
+    S32 canChange;    /* the F5-F8 keys' conditions: CF_COMPORTEMENT, a body,
+                         not skating, MOVE_MANUAL */
+    S32 settled;      /* no jump, punch or fall running (Jumping & 1023 clear,
+                         ANIM_REPEAT, not FALLING): a new behaviour starts standing */
+    S32 jumping;      /* Jumping & 1023: in a jump. Sporty's stride flag (1024)
+                         is not one */
+    S32 canHop;       /* not pushing, not on a ladder */
+    S32 setBehaviour; /* out: the behaviour to set this frame, or -1 */
+    S32 showIcon;     /* out: show its icon, the toggle changed it */
+} T_COUCH;
+
 /* The main loop's hook, where it handles the behaviour keys. With the setting
-   on, sets the behaviour the triggers and the toggle ask for and returns TRUE,
-   so the caller skips the behaviour menu; otherwise does nothing and returns
-   FALSE. */
-extern S32 Couch_Update(void);
+   on, says the behaviour the triggers and the toggle ask for and returns TRUE,
+   so the caller skips the behaviour menu; otherwise asks for nothing and
+   returns FALSE. */
+extern S32 Couch_Update(T_COUCH *c);
 
 /* The cfg key, the console cvar and the table, for the surfaces that serve
    every setting (CONFIG_FILE.CPP, CONSOLE_CMD.CPP). */

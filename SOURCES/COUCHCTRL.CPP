@@ -12,7 +12,7 @@ S32 CouchControls = 0;
 S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
 
 static S32 s_fight = 0;    /* left trigger, this poll */
-static S32 s_run = 0;      /* right trigger, this poll */
+static S32 s_run = 0;      /* right trigger or left stick click, this poll */
 static S32 s_fightWas = 0; /* and as the last update saw them */
 static S32 s_runWas = 0;
 static S32 s_held = COUCH_HELD_NONE;
@@ -50,6 +50,10 @@ void Couch_TakeTriggers(void) {
         return;
     }
     Joystick_TakeTriggers(&s_fight, &s_run);
+    /* The left stick's click runs too, so the thumb that steers can start a
+       run; it stops being a dodge (the right stick's click still is). */
+    if (Joystick_TakeLeftStickClick())
+        s_run = 1;
 }
 
 S32 Couch_Update(T_COUCH *c) {

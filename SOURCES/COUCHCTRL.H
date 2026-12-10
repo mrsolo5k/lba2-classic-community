@@ -10,7 +10,8 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * The original switches behaviour from a menu (or F5-F8 on the keyboard), and
  * the behaviour button does that behaviour's move. With pad_couch on:
  *
- * - the right trigger is Sporty: he runs, and the behaviour button jumps.
+ * - the right trigger, or the left stick's click (L3), is Sporty: he runs,
+ *   and the behaviour button jumps. L3 is no longer a dodge; R3 still is.
  *   By default a press starts it and it ends when he stops walking; with
  *   pad_couch_run at 0 it lasts while the trigger is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;

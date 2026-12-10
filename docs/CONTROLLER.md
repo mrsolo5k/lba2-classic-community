@@ -54,7 +54,7 @@ steering is off, because the default pad walks on the triggers. The code is
 
 | Input | Behaviour |
 |-------|-----------|
-| Right trigger | Sporty: he runs, the behaviour button jumps. A press runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
+| Right trigger or left stick click (L3) | Sporty: he runs, the behaviour button jumps. A press runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
 | Behaviour-menu button (LB by default) | switches Discreet on and off; it stays on |
 | Neither trigger | the home behaviour: Discreet when it is on, Normal otherwise |
@@ -64,6 +64,8 @@ steering is off, because the default pad walks on the triggers. The code is
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With both triggers down, the one pressed last has the say.
+- L3 runs instead of dodging while the setting is on; the right stick's click
+  (R3) still dodges.
 - The jump from Normal switches to Sporty for the jump alone, standing, and back
   to Normal once he lands, so it is a standing jump; a running jump still wants
   the right trigger.

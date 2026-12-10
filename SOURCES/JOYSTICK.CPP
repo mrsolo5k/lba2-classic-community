@@ -468,6 +468,17 @@ void Joystick_TakeTriggers(S32 *left, S32 *right) {
 }
 
 //***************************************************************************
+// The same for the left stick's click (L3): whether it is down, and out of
+// the bindings for the rest of this poll.
+S32 Joystick_TakeLeftStickClick(void) {
+    U32 i = PAD_KEY_INDEX(K_GAMEPAD_LSTICK_BTN);
+    U8 b = (U8)PAD_KEY_BIT(K_GAMEPAD_LSTICK_BTN);
+    S32 down = (TabKeys[i] & b) ? 1 : 0;
+    TabKeys[i] &= (U8)~b;
+    return down;
+}
+
+//***************************************************************************
 // Raw left-stick axes (SDL units, Y+ = down) from the last poll. 0,0 when no
 // pad is open. Stick steering reads these; the stick's digital scancodes are
 // emitted as well, for the bindings and the menus.

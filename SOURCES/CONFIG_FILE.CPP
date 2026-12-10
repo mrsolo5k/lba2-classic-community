@@ -17,6 +17,7 @@
 #include "RES_SWITCH.H"
 #include "RETAILFIX.H"         /* the retail fixes' settings */
 #include "SCENEKEEP.H"         /* scene_keep (#538) */
+#include "STICKSTEER.H"        /* pad_steer */
 #include "EXTFOV.H"            /* ExteriorFov and ExtFov_Changed, the exterior view's row */
 #include "ISOVIEW.H"           /* InteriorView and IsoView_Changed, the interior view's row */
 #include <PLATFORM/PLATFORM.H> /* PLATFORM_FILTER_*, and why a mode was refused */
@@ -371,6 +372,8 @@ const T_SETTING *ConfigFile_SettingTable(S32 i, S32 *count) {
         return RetailFix_Settings(count);
     case 6:
         return SceneKeep_Settings(count);
+    case 7:
+        return StickSteer_Settings(count);
     default:
         *count = 0;
         return NULL;
@@ -514,6 +517,7 @@ void ReadConfigFile(void) {
     FollowCam_ReadConfig();
     RetailFix_ReadConfig();
     SceneKeep_ReadConfig();
+    StickSteer_ReadConfig();
 }
 
 /*──────────────────────────────────────────────────────────────────────────*/
@@ -599,6 +603,7 @@ static void WriteOwnedConfigBody(S32 batch) {
     FollowCam_WriteConfig();
     RetailFix_WriteConfig();
     SceneKeep_WriteConfig();
+    StickSteer_WriteConfig();
 
     if (batched) {
         DefFileBufferEndBatch();

@@ -4,6 +4,7 @@
 #include "DIRECTORIES.H"
 #include "DISTRIB.H"
 #include "FOLLOWCAM.H" /* FollowCamera, FollowCamInterior (Camera page) */
+#include "STICKSTEER.H" /* StickSteer (Controller page) */
 #include "INPUT.H"
 #include "ISOVIEW.H"   /* the interior view's scale, set by Init3DView */
 #include <3D/CAMERA.H> /* SetIsoScale, ISO_PX */
@@ -110,6 +111,7 @@ S32 FlagShowEndDemo = FALSE;
 #define MENU_ID_TEXTURE_FILTER 2120
 #define MENU_ID_DITHER_SHADING 2121
 #define MENU_ID_PRESENT_FILTER 2122
+#define MENU_ID_STICK_STEER 2123
 
 // Resolution sub-page rows occupy a reserved id range: row i carries id
 // MENU_ID_RESOLUTION_BASE + i, which BuildCustomMenuText and GereResolutionMenu
@@ -215,10 +217,11 @@ static U16 ResolutionMenu[4 + (1 + DISPLAY_MENU_MAX_ENTRIES) * 2];
 static S32 s_menuMarkRow = -1;
 
 // Controller submenu: split keyboard remap and gamepad remap under one parent
-// so adding the pad doesn't clutter the top-level Options screen.
+// so adding the pad doesn't clutter the top-level Options screen. The last row
+// switches stick steering (STICKSTEER.H).
 U16 ControllerMenu[] = {
     0,   // selected
-    3,   // nb entries
+    4,   // nb entries
     260, // y center
     0,   // .dia num
 
@@ -228,6 +231,8 @@ U16 ControllerMenu[] = {
     14, // Configuration Clavier (existing keyboard remap screen)
     0,
     MENU_ID_GAMEPAD_CONFIG,
+    0,
+    MENU_ID_STICK_STEER,
 };
 
 U16 LanguageMenu[] = {
@@ -530,6 +535,10 @@ static void BuildCustomMenuText(S32 num, char *string) {
 
     case MENU_ID_GAMEPAD_CONFIG:
         CopyUtf8ToCp850(string, 256, GetLocalizedMenuLabel(MENU_LABEL_GAME_CONTROLLER));
+        break;
+
+    case MENU_ID_STICK_STEER:
+        CopyUtf8ToCp850(string, 256, GetLocalizedMenuLabel(StickSteer ? MENU_LABEL_STICK_STEER : MENU_LABEL_STICK_TANK));
         break;
 
     case MENU_ID_TEXT_LANGUAGE:
@@ -3914,6 +3923,10 @@ S32 GereControllerMenu(void) {
 
         case MENU_ID_GAMEPAD_CONFIG:
             MenuGamepadConfig();
+            break;
+
+        case MENU_ID_STICK_STEER:
+            StickSteer ^= 1;
             break;
         }
     }

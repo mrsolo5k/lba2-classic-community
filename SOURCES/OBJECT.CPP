@@ -11,6 +11,7 @@
 #include "RETAILFIX.H" /* RetailFix_On (DoDir: the Super Jetpack's turn coming down) */
 #include "SAVEGAME.H"
 #include "SCENEKEEP.H" /* SceneKeep, SCENE_KEEP_MAX: scenes kept as they were left (#538) */
+#include "STICKSTEER.H" /* StickSteer_Apply: the left stick points the way the hero walks */
 #include "ZONE_GEOM.H" // ZonePointInBox -- single source of truth for the zone box test
 
 #include <SYSTEM/LOG.H> // cubetrace
@@ -4582,6 +4583,12 @@ void DoDir(U8 numobj) {
     switch (ptrobj->Move) {
         /*-------------------------------------------------------------------------*/
     case MOVE_MANUAL:
+
+        /* pad_steer: the stick's direction becomes a turn and a walk, before
+           anything below reads Input. Off, it does nothing. */
+        if (numobj == NUM_PERSO AND StickSteer) {
+            StickSteer_Apply();
+        }
 
         if ((Input & I_ACTION_ALWAYS)
                 AND !(ptrobj->WorkFlags & ANIM_MASTER_GRAVITY)

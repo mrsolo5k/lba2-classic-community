@@ -468,11 +468,11 @@ void Joystick_TakeTriggers(S32 *left, S32 *right) {
 }
 
 //***************************************************************************
-// The same for the left stick's click (L3): whether it is down, and out of
-// the bindings for the rest of this poll.
-S32 Joystick_TakeLeftStickClick(void) {
-    U32 i = PAD_KEY_INDEX(K_GAMEPAD_LSTICK_BTN);
-    U8 b = (U8)PAD_KEY_BIT(K_GAMEPAD_LSTICK_BTN);
+// The same for one pad button (a K_GAMEPAD_* scancode): whether it is down,
+// and out of the bindings for the rest of this poll.
+S32 Joystick_TakeKey(U32 key) {
+    U32 i = PAD_KEY_INDEX(key);
+    U8 b = (U8)PAD_KEY_BIT(key);
     S32 down = (TabKeys[i] & b) ? 1 : 0;
     TabKeys[i] &= (U8)~b;
     return down;

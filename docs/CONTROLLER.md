@@ -54,23 +54,24 @@ steering is off, because the default pad walks on the triggers. The code is
 
 | Input | Behaviour |
 |-------|-----------|
-| Right trigger or left stick click (L3) | Sporty: he runs, the behaviour button jumps. A press runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
+| Left stick click (L3) | Sporty: he runs, the behaviour button jumps. A click runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
-| Behaviour-menu button (LB by default) | switches Discreet on and off; it stays on |
-| Neither trigger | the home behaviour: Discreet when it is on, Normal otherwise |
-| Behaviour button in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
+| B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
+| Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise |
+| Behaviour button (X) in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
+| Right trigger | throw: the magic ball, or the weapon in hand |
+| RB | dodge roll (R3 still dodges too) |
+| LB | recentre the camera |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
-- With both triggers down, the one pressed last has the say.
-- L3 runs instead of dodging while the setting is on; the right stick's click
-  (R3) still dodges.
+- With L3's run and the left trigger both on, the one pressed last has the say.
+- The buttons in the table are taken from the bindings in play, so what they
+  are bound to does not fire as well. Menus still see them.
 - The jump from Normal switches to Sporty for the jump alone, standing, and back
   to Normal once he lands, so it is a standing jump; a running jump still wants
-  the right trigger.
-- The triggers are taken from the bindings in play, so what they are bound to
-  (forward and back by default) does not fire as well. Menus still see them.
+  L3.
 - A change waits for a jump, a punch or a fall to finish, because a new
   behaviour starts standing. The behaviour icon shows only when the toggle
   changes it.

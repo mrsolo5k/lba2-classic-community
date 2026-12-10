@@ -5,6 +5,8 @@
 #include "SETTINGS.H"
 #include "STICKSTEER.H"
 
+#include <SYSTEM/KEYBOARD_KEYS.H>
+
 /* See COUCHCTRL.H. The mode choice is COUCHCTRL_MATH.H's; this is when it
    applies and what it does to the hero. */
 
@@ -12,7 +14,8 @@ S32 CouchControls = 0;
 S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
 
 static S32 s_fight = 0;    /* left trigger, this poll */
-static S32 s_run = 0;      /* right trigger or left stick click, this poll */
+static U32 s_padInput = 0; /* the Input bits the couch layout gives other buttons */
+static S32 s_run = 0;      /* left stick click (L3), this poll */
 static S32 s_fightWas = 0; /* and as the last update saw them */
 static S32 s_runWas = 0;
 static S32 s_held = COUCH_HELD_NONE;
@@ -44,16 +47,32 @@ static S32 CouchActive(void) {
 }
 
 void Couch_TakeTriggers(void) {
+    S32 throwDown;
+
+    s_padInput = 0;
     if (!CouchActive()) {
         s_fight = 0;
         s_run = 0;
         return;
     }
-    Joystick_TakeTriggers(&s_fight, &s_run);
-    /* The left stick's click runs too, so the thumb that steers can start a
-       run; it stops being a dodge (the right stick's click still is). */
-    if (Joystick_TakeLeftStickClick())
-        s_run = 1;
+
+    /* The couch layout, taken out of the bindings so nothing fires twice:
+       LT fights, L3 runs, RT throws, RB dodges, B is the behaviour key (the
+       Discreet toggle) and LB recentres the camera. */
+    Joystick_TakeTriggers(&s_fight, &throwDown);
+    s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
+    if (throwDown)
+        s_padInput |= I_THROW;
+    if (Joystick_TakeKey(K_GAMEPAD_RSHOULDER))
+        s_padInput |= I_ESQUIVE;
+    if (Joystick_TakeKey(K_GAMEPAD_B))
+        s_padInput |= I_COMPORTEMENT;
+    if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
+        s_padInput |= I_RETURN;
+}
+
+void Couch_AddInput(U32 *input) {
+    *input |= s_padInput;
 }
 
 S32 Couch_Update(T_COUCH *c) {

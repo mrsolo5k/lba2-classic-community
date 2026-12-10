@@ -10,22 +10,21 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * The original switches behaviour from a menu (or F5-F8 on the keyboard), and
  * the behaviour button does that behaviour's move. With pad_couch on:
  *
- * - the right trigger, or the left stick's click (L3), is Sporty: he runs,
- *   and the behaviour button jumps. L3 is no longer a dodge; R3 still is.
- *   By default a press starts it and it ends when he stops walking; with
- *   pad_couch_run at 0 it lasts while the trigger is held;
+ * - the left stick's click (L3) is Sporty: he runs, and the behaviour button
+ *   (X) jumps. By default a click starts it and it ends when he stops
+ *   walking; with pad_couch_run at 0 it lasts while L3 is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;
- * - the behaviour-menu button (LB by default) switches Discreet on and off,
- *   and it stays on;
- * - letting go of a trigger goes back to the home mode, Discreet when it is
- *   on and Normal otherwise.
+ * - B is the behaviour key: it switches Discreet on and off, and it stays on;
+ * - letting go of L3 or the left trigger goes back to the home mode, Discreet
+ *   when it is on and Normal otherwise;
  * - in Normal, the behaviour button jumps as Sporty's does: Normal's own
- *   move is the action button's anyway.
+ *   move is the action button's (A) anyway;
+ * - the right trigger throws the magic ball (or the weapon in hand), RB
+ *   dodges and LB recentres the camera.
  *
- * With both triggers down, the one pressed last has the say. The triggers are
- * taken from the bindings while the setting is on, so whatever they were bound
- * to (forward and back by default) does not fire too. The mode icon shows
- * only when Discreet is switched, not on every trigger press.
+ * Those six buttons are taken from the bindings while the setting is on, so
+ * whatever they were bound to does not fire too; the menus still see them.
+ * The mode icon shows only when Discreet is switched, not on every press.
  *
  * A change is made only when the triggers or the toggle change, so a
  * behaviour a scene's script sets stands until the player next asks for one.
@@ -48,6 +47,10 @@ extern S32 CouchRunToggle;
 /* The poll's hook, between the pad's poll and the bindings' fold: with the
    setting on, takes the triggers out of the bindings and keeps them here. */
 extern void Couch_TakeTriggers(void);
+/* After the bindings' fold: adds the Input bits the couch layout gives the
+   buttons it took (RT throws, RB dodges, B is the behaviour key, LB
+   recentres the camera). */
+extern void Couch_AddInput(U32 *input);
 
 /* What Couch_Update reads of the game, and what it asks of it. The caller
    fills it from the game's state and sets the behaviour it names, so this

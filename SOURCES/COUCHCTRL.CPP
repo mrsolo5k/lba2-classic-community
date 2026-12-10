@@ -75,7 +75,7 @@ void Couch_AddInput(U32 *input) {
     *input |= s_padInput;
 }
 
-void Couch_MenuInput(U32 *input) {
+void Couch_MenuInput(U32 *input, S32 inDialogue) {
     S32 a, b;
 
     if (!CouchActive())
@@ -92,9 +92,12 @@ void Couch_MenuInput(U32 *input) {
     if (a)
         *input |= I_RETURN;
     if (b) {
+        /* In a conversation B does nothing: only Start skips it, so a stray
+           press does not throw away what someone was saying. */
         if (!a)
             *input &= ~I_RETURN;
-        *input |= I_MENUS;
+        if (!inDialogue)
+            *input |= I_MENUS;
         /* Held into play, it would toggle Discreet the moment the game resumes. */
         s_toggleWas = 1;
     }

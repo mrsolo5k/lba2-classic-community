@@ -52,8 +52,9 @@ extern void Couch_TakeTriggers(void);
    recentres the camera). */
 extern void Couch_AddInput(U32 *input);
 /* The same for every other poll (menus, inventory, dialogue, holomap): A
-   confirms and B goes back, on every screen. */
-extern void Couch_MenuInput(U32 *input);
+   confirms and B goes back, on every screen but a conversation
+   (`inDialogue`), where B does nothing and only Start skips. */
+extern void Couch_MenuInput(U32 *input, S32 inDialogue);
 
 /* What Couch_Update reads of the game, and what it asks of it. The caller
    fills it from the game's state and sets the behaviour it names, so this

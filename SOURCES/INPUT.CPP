@@ -209,7 +209,7 @@ static void PollInput(void) {
     if (s_couchTriggers)
         Couch_AddInput(&Input);
     else
-        Couch_MenuInput(&Input);
+        Couch_MenuInput(&Input, Dial_ScriptState() != 0);
 
     MyKey = Key;
     // Gamepad "press any key" parity: if no keyboard key was pressed this

@@ -13,6 +13,7 @@
 
 #include <SYSTEM/LOG.H>
 #include "JOYSTICK.H"
+#include "COUCHCTRL.H" /* Couch_TakeTriggers */
 
 #include "CONSOLE/CONSOLE.H"
 #include <SYSTEM/INPUT.H>
@@ -192,13 +193,19 @@ static void console_take_presses(void) {
     s_consoleKeysTaken = 1;
 }
 
+/* Set around the gameplay poll: couch controls take the triggers only there,
+   so menus and waits see them as ever. */
+static S32 s_couchTriggers = 0;
+
 static void PollInput(void) {
     S32 suppressConsole;
     // GetJoys() writes the gamepad state into TabKeys; GetInput() then folds
     // both keyboard and gamepad into Input through the combined table built by
     // InitInput(), so the pad honours NoRepeatInput like the keyboard does.
     GetJoys((U32 *)&TabKeys[256]);
-    GetInput(0); // no norepeat keys
+    if (s_couchTriggers)
+        Couch_TakeTriggers(); /* pad_couch owns the triggers in play */
+    GetInput(0);              // no norepeat keys
 
     MyKey = Key;
     // Gamepad "press any key" parity: if no keyboard key was pressed this
@@ -287,7 +294,9 @@ void MyGetInput(void) {
 void MyGetGameplayInput(void) {
     Bindings_SetGameplay(1);
     TouchInput_SetGameplay(!Console_IsOpen());
+    s_couchTriggers = 1;
     PollInput();
+    s_couchTriggers = 0;
     TouchInput_EndGameplayPoll();
 }
 

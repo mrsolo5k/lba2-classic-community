@@ -40,6 +40,39 @@ tested in `tests/stick_steer`.
 | `GamepadStickSteer` | 0 | 1 = left stick points the way the hero walks; 0 = tank turning, the original |
 | `GamepadStickSteerTurn` | 112 | how fast he turns toward the stick, in angle units a step (4096 to the turn, 16-1024) |
 
+## Couch controls
+
+Off by default, the original changes behaviour (Normal, Sporty, Aggressive,
+Discreet) from the behaviour menu or with F5-F8, and the behaviour button does
+the current behaviour's move. Options → Controls → **Behaviour: Triggers** (cfg
+`GamepadCouchControls`, cvar `pad_couch`) lets the pad choose it directly. It
+works together with [stick steering](#stick-steering) and does nothing while
+steering is off, because the default pad walks on the triggers. The code is
+[SOURCES/COUCHCTRL.CPP](../SOURCES/COUCHCTRL.CPP), its choice
+[SOURCES/COUCHCTRL_MATH.H](../SOURCES/COUCHCTRL_MATH.H), host tested in
+`tests/couch_controls`.
+
+| Input | Behaviour |
+|-------|-----------|
+| Right trigger held | Sporty: he runs, the behaviour button jumps |
+| Left trigger held | Aggressive: the behaviour button punches |
+| Behaviour-menu button (LB by default) | switches Discreet on and off; it stays on |
+| Neither trigger | the home behaviour: Discreet when it is on, Normal otherwise |
+
+- With both triggers down, the one pressed last has the say.
+- The triggers are taken from the bindings in play, so what they are bound to
+  (forward and back by default) does not fire as well. Menus still see them.
+- A change waits for a jump, a punch or a fall to finish, because a new
+  behaviour starts standing. The behaviour icon shows only when the toggle
+  changes it.
+- A change is made only when the triggers or the toggle change, so a behaviour
+  a scene's script sets stands until the player asks for another.
+- Only Normal, Sporty, Aggressive and Discreet are chosen this way. In the
+  diving suit, with a jetpack, the horn or the buggy, the behaviour button
+  opens the menu as in the original, which is how the player leaves them.
+- **Recording:** a session recording does not carry the triggers, so a replay
+  of such a session diverges.
+
 ## Manual camera (Auto camera mode)
 
 In exterior scenes with Auto camera (`FollowCamera`) on, the player can orbit,
@@ -142,6 +175,7 @@ completes names.
 | `cam_stick_max_x` / `cam_stick_max_y` | right-stick orbit / elevation speed ceiling (at sens 10) |
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
 | `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
+| `pad_couch` | couch controls on/off (see [Couch controls](#couch-controls)) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |
 | `cam_mouse_x` / `cam_mouse_y` | mouse orbit / elevation sensitivity (1-10) |

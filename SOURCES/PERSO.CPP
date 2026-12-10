@@ -37,6 +37,7 @@ extern S32 GfxDitherShading;
 
 #include <SVGA/SCREEN.H>
 #include <SYSTEM/KEYBOARD_KEYS.H>
+#include "COUCHCTRL.H" /* Couch_Update: the triggers and the toggle choose the behaviour */
 #include "FOLLOWCAM.H"
 #include "FOLLOWCAM_CFG.H"  /* the *_DEFAULT tunables, read and written by the cfg below */
 #include "FOLLOWCAM_MATH.H" /* FollowCamIsoStep: one frame of the interior follow */
@@ -1327,7 +1328,9 @@ restartloop:
                 RestoreTimer();
             }
 
-            if ((Input & I_COMPORTEMENT)
+            /* pad_couch: the triggers and the toggle choose the behaviour, and
+               the behaviour key is the toggle rather than the menu. */
+            if (!Couch_Update() AND(Input & I_COMPORTEMENT)
                     AND(ptrobj->Obj.Body.Num != -1)
                         AND !(ptrobj->WorkFlags & SKATING)
                             AND((ptrobj->Move == MOVE_MANUAL)

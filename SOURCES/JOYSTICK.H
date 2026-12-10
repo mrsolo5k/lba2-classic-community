@@ -38,6 +38,11 @@ void JoystickGetRightStick(S16 *x, S16 *y);
 // (STICKSTEER.CPP). A session recording does not carry them.
 void JoystickGetLeftStick(S16 *x, S16 *y);
 
+// Whether each trigger is past the deadzone this poll, then clear both from the
+// pad's keys so the bindings do not see them. Couch controls (COUCHCTRL.CPP)
+// call this between the poll and the bindings' fold.
+void Joystick_TakeTriggers(S32 *left, S32 *right);
+
 // Session recording and the `stick` console command: put the three values back that
 // UpdateJoystick derives and clears on every poll. Called between that clear and the
 // read, which is where the input poll's hooks sit.

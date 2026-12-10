@@ -51,7 +51,8 @@ Main Menu
 │       ├── Back (26)
 │       ├── Keyboard Config (14)
 │       ├── Configure gamepad [custom localized label]
-│       └── Left stick: Steer / Classic [custom localized label]
+│       ├── Left stick: Steer / Classic [custom localized label]
+│       └── Behaviour: Triggers / Menu [custom localized label]
 └── Quit (75)
 ```
 
@@ -70,7 +71,7 @@ Fixed UI controls navigate ordinary menus and save lists, inventory and memo pag
 
 These controls are not configurable and do not consume the 36 gameplay slots or their 32-bit action word. Rebinding gameplay movement does not change UI navigation: custom movement keys such as WASD move the hero but do not navigate menus; use the fixed arrows/keypad or left stick/D-pad instead. RT/LT retain forward/backward in gameplay but do not navigate UI. Confirm, back, item use, page shortcuts and mouse controls are unchanged. Inventory and holomap drain held UI directions before returning, so a D-pad navigation gesture cannot cast its gameplay spell on exit.
 
-Options → Controls contains the gameplay keyboard and gamepad binding editors and the stick-steering switch ([CONTROLLER.md](CONTROLLER.md#stick-steering)). Fixed navigation remains available inside those editors as a recovery path. Controller confirmation/back gestures in those editors still use their existing gameplay bindings and Start/Back rescue buttons.
+Options → Controls contains the gameplay keyboard and gamepad binding editors and the stick-steering and couch-controls switches ([CONTROLLER.md](CONTROLLER.md#stick-steering)). Fixed navigation remains available inside those editors as a recovery path. Controller confirmation/back gestures in those editors still use their existing gameplay bindings and Start/Back rescue buttons.
 
 [MENU_INPUT.CPP](../SOURCES/MENU_INPUT.CPP) reads the fixed physical keys and owns held-until-release suppression. `MyGetInput` in [INPUT.CPP](../SOURCES/INPUT.CPP) samples UI directions from the same keyboard/gamepad snapshot as gameplay without a second poll, isolates them while the console is open, and drains held UI keys in input waits. There are no UI binding tables or config entries.
 
@@ -114,7 +115,7 @@ Flow: `RealGameMainMenu` (template) → `BuildGameMainMenu(firstloop)` → `Game
 - **Advanced options** (`GereAdvancedOptionsMenu`): toggles stereo handling, movie cameras, video playback size and subtitle display; includes the existing Detail Level slider; the Camera row opens the Camera page. The last row, More options, opens the new menu's More options page ([SOURCES/OPTIONS/](../SOURCES/OPTIONS/), [MENU_PLAN.md](plan/MENU_PLAN.md)): every tuning and experimental setting with no row elsewhere, Fix retail bugs and its fixes among them, read from the settings tables and written through `Settings_Apply`. Fullscreen moved to Display. The page has eight rows, which fill the screen at 640x480, so a new setting goes on a sub-page.
 - **Camera** (`GereCameraMenu`, `CameraMenu`): the outdoor camera (`FollowCamera`, Auto or Classic) and the indoor one (`FollowCamInterior`, Follow or Classic), two separate switches.
 - **Save/Load** (`SavedGameManagement`, `ChoosePlayerName`): Player name selection, save slots, `GameChoiceMenu[]`, `SavedConfirmMenu[]` for delete
-- **Controls** (`GereControllerMenu`, `ControllerMenu`): `MenuConfig` and `MenuGamepadConfig` edit gameplay bindings (both in [SOURCES/CONFIG.CPP](../SOURCES/CONFIG.CPP)); the last row toggles `StickSteer` ([SOURCES/STICKSTEER.H](../SOURCES/STICKSTEER.H)). The standalone legacy config tool remains in [SOURCES/CONFIG/](../SOURCES/CONFIG/).
+- **Controls** (`GereControllerMenu`, `ControllerMenu`): `MenuConfig` and `MenuGamepadConfig` edit gameplay bindings (both in [SOURCES/CONFIG.CPP](../SOURCES/CONFIG.CPP)); the last two rows toggle `StickSteer` ([SOURCES/STICKSTEER.H](../SOURCES/STICKSTEER.H)) and `CouchControls` ([SOURCES/COUCHCTRL.H](../SOURCES/COUCHCTRL.H)). The standalone legacy config tool remains in [SOURCES/CONFIG/](../SOURCES/CONFIG/).
 
 `OptionsMenu` marks the entire backdrop dirty after its screen backup. The backup resets dirty rectangles, so a mark made by the caller cannot cover the submenu's first present. Both the shaded in-game backdrop and the unshaded boot-menu backdrop must replace the preceding page in that present; otherwise the main menu's save thumbnail and rows remain visible outside the Options panel. `ui menu-main-options` reproduces this transition and compares every presented indexed pixel with the composed page; [the regression fixture](../tests/automation/test_ui_menu_main_options.sh) covers fresh and returning players, English and Spanish, and standard and widescreen resolutions.
 

@@ -39,3 +39,6 @@ void TouchInput_EndGameplayPoll(void) {}
 U32 JoystickFirstPressedScancode(void) { return 0; }
 S32 Joystick_IsButtonScancode(U32) { return 0; }
 }
+
+/* Couch controls (COUCHCTRL.H): off in these tests, so the triggers stay the bindings'. */
+void Couch_TakeTriggers(void) {}

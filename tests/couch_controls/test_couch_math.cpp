@@ -1,0 +1,53 @@
+/* Host test for couch controls' mode choice (SOURCES/COUCHCTRL_MATH.H).
+ * Header-only: no engine sources to link, runs anywhere with no retail data. */
+#include "COUCHCTRL_MATH.H"
+#include "test_harness.h"
+
+/* The C_* numbers in COMMON.H, which the header repeats so it stands alone. */
+static void test_behaviour_numbers_match_the_game(void) {
+    ASSERT_EQ_INT(0, COUCH_C_NORMAL);
+    ASSERT_EQ_INT(1, COUCH_C_SPORTIF);
+    ASSERT_EQ_INT(2, COUCH_C_AGRESSIF);
+    ASSERT_EQ_INT(3, COUCH_C_DISCRET);
+}
+
+static void test_one_trigger(void) {
+    ASSERT_EQ_INT(COUCH_HELD_NONE, Couch_HeldMode(0, 0, 0, 0, COUCH_HELD_NONE));
+    ASSERT_EQ_INT(COUCH_HELD_RUN, Couch_HeldMode(1, 0, 0, 0, COUCH_HELD_NONE));
+    ASSERT_EQ_INT(COUCH_HELD_FIGHT, Couch_HeldMode(0, 1, 0, 0, COUCH_HELD_NONE));
+    /* Let go: back to none, whatever was held. */
+    ASSERT_EQ_INT(COUCH_HELD_NONE, Couch_HeldMode(0, 0, 1, 0, COUCH_HELD_RUN));
+}
+
+/* Both down: the one pressed last has the say, and keeps it while both stay down. */
+static void test_both_triggers_last_pressed_wins(void) {
+    ASSERT_EQ_INT(COUCH_HELD_FIGHT, Couch_HeldMode(1, 1, 1, 0, COUCH_HELD_RUN));
+    ASSERT_EQ_INT(COUCH_HELD_RUN, Couch_HeldMode(1, 1, 0, 1, COUCH_HELD_FIGHT));
+    ASSERT_EQ_INT(COUCH_HELD_FIGHT, Couch_HeldMode(1, 1, 1, 1, COUCH_HELD_FIGHT));
+    ASSERT_EQ_INT(COUCH_HELD_RUN, Couch_HeldMode(1, 1, 1, 1, COUCH_HELD_RUN));
+    /* Releasing the winner hands it to the one still down. */
+    ASSERT_EQ_INT(COUCH_HELD_RUN, Couch_HeldMode(1, 0, 1, 1, COUCH_HELD_FIGHT));
+}
+
+static void test_target_behaviour(void) {
+    ASSERT_EQ_INT(COUCH_C_SPORTIF, Couch_TargetBehaviour(COUCH_HELD_RUN, 0));
+    ASSERT_EQ_INT(COUCH_C_SPORTIF, Couch_TargetBehaviour(COUCH_HELD_RUN, 1));
+    ASSERT_EQ_INT(COUCH_C_AGRESSIF, Couch_TargetBehaviour(COUCH_HELD_FIGHT, 1));
+    ASSERT_EQ_INT(COUCH_C_NORMAL, Couch_TargetBehaviour(COUCH_HELD_NONE, 0));
+    ASSERT_EQ_INT(COUCH_C_DISCRET, Couch_TargetBehaviour(COUCH_HELD_NONE, 1));
+}
+
+static void test_only_the_everyday_four(void) {
+    ASSERT_TRUE(Couch_IsEveryday(0) && Couch_IsEveryday(3));
+    ASSERT_TRUE(!Couch_IsEveryday(4) && !Couch_IsEveryday(-1));
+}
+
+int main(void) {
+    RUN_TEST(test_behaviour_numbers_match_the_game);
+    RUN_TEST(test_one_trigger);
+    RUN_TEST(test_both_triggers_last_pressed_wins);
+    RUN_TEST(test_target_behaviour);
+    RUN_TEST(test_only_the_everyday_four);
+    TEST_SUMMARY();
+    return test_failures != 0;
+}

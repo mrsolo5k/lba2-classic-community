@@ -452,6 +452,22 @@ void JoystickGetRightStick(S16 *x, S16 *y) {
 }
 
 //***************************************************************************
+// Read and clear the two trigger keys, so the bindings folded after this never
+// see them. Couch controls (COUCHCTRL.CPP) own the triggers while they are on.
+void Joystick_TakeTriggers(S32 *left, S32 *right) {
+    U32 li = PAD_KEY_INDEX(K_GAMEPAD_LTRIGGER);
+    U32 ri = PAD_KEY_INDEX(K_GAMEPAD_RTRIGGER);
+    U8 lb = (U8)PAD_KEY_BIT(K_GAMEPAD_LTRIGGER);
+    U8 rb = (U8)PAD_KEY_BIT(K_GAMEPAD_RTRIGGER);
+    if (left != NULL)
+        *left = (TabKeys[li] & lb) ? 1 : 0;
+    if (right != NULL)
+        *right = (TabKeys[ri] & rb) ? 1 : 0;
+    TabKeys[li] &= (U8)~lb;
+    TabKeys[ri] &= (U8)~rb;
+}
+
+//***************************************************************************
 // Raw left-stick axes (SDL units, Y+ = down) from the last poll. 0,0 when no
 // pad is open. Stick steering reads these; the stick's digital scancodes are
 // emitted as well, for the bindings and the menus.

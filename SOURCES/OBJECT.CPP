@@ -4587,7 +4587,18 @@ void DoDir(U8 numobj) {
         /* pad_steer: the stick's direction becomes a turn and a walk, before
            anything below reads Input. Off, it does nothing. */
         if (numobj == NUM_PERSO AND StickSteer) {
-            StickSteer_Apply();
+            T_STICK_STEER steer;
+
+            steer.beta = ptrobj->Obj.Beta;
+            steer.input = Input;
+            steer.cubeMode = CubeMode;
+            steer.interior = (CubeMode == CUBE_INTERIEUR);
+            steer.betaCam = BetaCam;
+            steer.climbing = FlagClimbing;
+            steer.canTurn = !(Jumping & 1023) AND !(ptrobj->WorkFlags & ANIM_MASTER_ROT);
+            StickSteer_Apply(&steer);
+            ptrobj->Obj.Beta = steer.beta;
+            Input = steer.input;
         }
 
         if ((Input & I_ACTION_ALWAYS)

@@ -41,11 +41,24 @@ extern S32 StickSteer;
 /* pad_steer_turn: how fast he turns toward the stick, in angle units a step. */
 extern S32 StickSteerTurn;
 
+/* What StickSteer_Apply reads of the hero and the scene, and what it changes.
+ * The caller fills it from the game's state and copies beta and input back,
+ * so this module needs none of the game's globals. */
+typedef struct {
+    S32 beta;     /* in/out: the hero's heading, 0..4095 */
+    U32 input;    /* in/out: Input */
+    S32 cubeMode; /* CubeMode, to notice a scene change */
+    S32 interior; /* CubeMode == CUBE_INTERIEUR: the fixed isometric view */
+    S32 betaCam;  /* BetaCam, the exterior camera's heading */
+    S32 climbing; /* FlagClimbing: on a ladder */
+    S32 canTurn;  /* not mid-jump, and no animation owns his rotation */
+} T_STICK_STEER;
+
 /* Called from MOVE_MANUAL for the hero (ListObjet[NUM_PERSO]) before it reads
  * Input. With the setting on and the stick pushed, turns him toward the stick
- * and rewrites the direction bits of Input to walk him there; otherwise leaves
+ * and rewrites the direction bits of input to walk him there; otherwise leaves
  * both alone. */
-extern void StickSteer_Apply(void);
+extern void StickSteer_Apply(T_STICK_STEER *st);
 
 /* The cfg keys, the console cvars and the table, for the surfaces that serve
    every setting (CONFIG_FILE.CPP, CONSOLE_CMD.CPP). */

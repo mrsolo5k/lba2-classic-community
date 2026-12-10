@@ -54,6 +54,13 @@ static inline S32 Couch_TargetBehaviour(S32 held, S32 discreetHome) {
     return discreetHome ? COUCH_C_DISCRET : COUCH_C_NORMAL;
 }
 
+/* The behaviour button pressed in Normal, with no trigger held: a jump, as
+ * Sporty's button does. Normal's own button only does what the action button
+ * (A) does anyway, so nothing is lost. Discreet keeps its button for hiding. */
+static inline S32 Couch_WantsHop(S32 actionPressed, S32 held, S32 discreetHome, S32 comportement) {
+    return actionPressed && held == COUCH_HELD_NONE && !discreetHome && comportement == COUCH_C_NORMAL;
+}
+
 /* Couch controls only move between the four everyday behaviours; the suits,
  * the jetpacks, the horn and the buggy are left to the game. */
 static inline S32 Couch_IsEveryday(S32 comportement) {

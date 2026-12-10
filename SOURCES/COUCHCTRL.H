@@ -18,6 +18,8 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *   and it stays on;
  * - letting go of a trigger goes back to the home mode, Discreet when it is
  *   on and Normal otherwise.
+ * - in Normal, the behaviour button jumps as Sporty's does: Normal's own
+ *   move is the action button's anyway.
  *
  * With both triggers down, the one pressed last has the say. The triggers are
  * taken from the bindings while the setting is on, so whatever they were bound

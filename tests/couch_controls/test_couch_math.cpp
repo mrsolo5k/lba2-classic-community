@@ -52,6 +52,15 @@ static void test_only_the_everyday_four(void) {
     ASSERT_TRUE(!Couch_IsEveryday(4) && !Couch_IsEveryday(-1));
 }
 
+static void test_hop_from_normal(void) {
+    ASSERT_TRUE(Couch_WantsHop(1, COUCH_HELD_NONE, 0, COUCH_C_NORMAL));
+    ASSERT_TRUE(!Couch_WantsHop(0, COUCH_HELD_NONE, 0, COUCH_C_NORMAL));  /* no press */
+    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_FIGHT, 0, COUCH_C_NORMAL)); /* punches instead */
+    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_RUN, 0, COUCH_C_NORMAL));   /* Sporty jumps itself */
+    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_NONE, 1, COUCH_C_NORMAL));  /* Discreet hides */
+    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_NONE, 0, COUCH_C_SPORTIF)); /* already Sporty */
+}
+
 int main(void) {
     RUN_TEST(test_behaviour_numbers_match_the_game);
     RUN_TEST(test_one_trigger);
@@ -59,6 +68,7 @@ int main(void) {
     RUN_TEST(test_target_behaviour);
     RUN_TEST(test_run_latch);
     RUN_TEST(test_only_the_everyday_four);
+    RUN_TEST(test_hop_from_normal);
     TEST_SUMMARY();
     return test_failures != 0;
 }

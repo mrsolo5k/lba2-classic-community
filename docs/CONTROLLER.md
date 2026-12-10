@@ -58,11 +58,15 @@ steering is off, because the default pad walks on the triggers. The code is
 | Left trigger held | Aggressive: the behaviour button punches |
 | Behaviour-menu button (LB by default) | switches Discreet on and off; it stays on |
 | Neither trigger | the home behaviour: Discreet when it is on, Normal otherwise |
+| Behaviour button in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With both triggers down, the one pressed last has the say.
+- The jump from Normal switches to Sporty for the jump alone, standing, and back
+  to Normal once he lands, so it is a standing jump; a running jump still wants
+  the right trigger.
 - The triggers are taken from the bindings in play, so what they are bound to
   (forward and back by default) does not fire as well. Menus still see them.
 - A change waits for a jump, a punch or a fall to finish, because a new

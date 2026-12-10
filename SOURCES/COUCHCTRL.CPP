@@ -25,6 +25,8 @@ static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
 static S32 s_runEffWas = 0;   /* running, as the last update decided */
 static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
+static S32 s_actionWas = 0;   /* the behaviour button, as the last update saw it */
+static S32 s_hop = 0;         /* a jump from Normal: 2 = started this frame, 1 = in the air */
 
 static const T_SETTING CouchSettings[] = {
     {"GamepadCouchControls", NULL, "pad_couch", &CouchControls, SETTING_TRUTHY, 0, 0, 1, NULL, NULL, NULL, NULL,
@@ -55,7 +57,7 @@ void Couch_TakeTriggers(void) {
 
 S32 Couch_Update(void) {
     T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
-    S32 held, toggled, target, run;
+    S32 held, toggled, target, run, actionPressed;
 
     if (!CouchActive())
         return FALSE;
@@ -81,6 +83,8 @@ S32 Couch_Update(void) {
     s_toggleWas = (Input & I_COMPORTEMENT) ? 1 : 0;
     s_runWas = s_run;
     s_fightWas = s_fight;
+    actionPressed = (Input & I_ACTION_M) AND !s_actionWas;
+    s_actionWas = (Input & I_ACTION_M) ? 1 : 0;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
        behaviour key keeps its menu, which is how the player leaves them. */
@@ -102,11 +106,30 @@ S32 Couch_Update(void) {
     if (held != s_held OR toggled) {
         s_pending = target;
         s_pendingIcon = toggled ? 1 : 0;
+        s_hop = 0;
+    }
+
+    /* A jump from Normal goes through Sporty for the jump alone: it is set now,
+       standing, so the button still held this frame jumps in OBJECT.CPP, and
+       Normal comes back once he has landed. */
+    if (s_hop == 2) {
+        s_hop = 1;
+    } else if (s_hop == 1 AND !(Jumping & 1023)) {
+        s_hop = 0;
+        if (s_pending < 0)
+            s_pending = target;
+    }
+    if (actionPressed AND s_pending < 0 AND !s_hop AND Couch_WantsHop(TRUE, held, s_discreet, Comportement) AND !(Jumping & 1023) AND !Pushing AND !FlagClimbing AND ptrobj->FlagAnim == ANIM_REPEAT AND !(ptrobj->WorkFlags & FALLING)) {
+        SaveTimer();
+        SetComportement(C_SPORTIF);
+        RestoreTimer();
+        s_hop = 2;
     }
 
     /* SetComportement starts the new behaviour standing, so it waits for a
-       jump, a punch or a fall to finish rather than cut it short. */
-    if (s_pending >= 0 AND !Jumping AND ptrobj->FlagAnim == ANIM_REPEAT AND !(ptrobj->WorkFlags & FALLING)) {
+       jump, a punch or a fall to finish rather than cut it short. Jumping's
+       1024 is not a jump: Sporty sets it on every stride, ready for one. */
+    if (s_pending >= 0 AND !(Jumping & 1023) AND ptrobj->FlagAnim == ANIM_REPEAT AND !(ptrobj->WorkFlags & FALLING)) {
         if (s_pending != Comportement) {
             SaveTimer();
             SetComportement((U8)s_pending);

@@ -11,7 +11,7 @@ Keyboard navigation uses arrows and keypad 8/2/4/6. These UI controls are not co
 ## Stick steering
 
 Off by default, the original steers like a tank: up walks forward, left and right
-turn the hero where he stands. Options → Controller → **Left stick: Steer** (cfg
+turn the hero where he stands. Options → Controls → **Left stick: Steer** (cfg
 `GamepadStickSteer`, cvar `pad_steer`) makes the left stick point the way the hero
 walks instead. A push past the deadzone names a direction on screen; he turns
 toward it, on the spot first if it is more than a quarter-turn and a half behind

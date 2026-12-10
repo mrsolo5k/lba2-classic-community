@@ -89,11 +89,17 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
        stay as they are for the screens that read them directly. */
     a = Joystick_KeyDown(K_GAMEPAD_A);
     b = Joystick_KeyDown(K_GAMEPAD_B);
-    if (a)
+    /* A as I_RETURN alone: the holomap takes its button only when it is the
+       one bit down, and no screen outside play wants I_ACTION_ALWAYS (a
+       conversation turns its page on any key). */
+    if (a) {
+        *input &= ~I_ACTION_ALWAYS;
         *input |= I_RETURN;
+    }
     if (b) {
-        /* In a conversation B does nothing: only Start skips it, so a stray
-           press does not throw away what someone was saying. */
+        /* In a conversation B does not skip: only Start does, so a stray
+           press does not throw away what someone was saying. Like any key
+           it still turns the page. */
         if (!a)
             *input &= ~I_RETURN;
         if (!inDialogue)

@@ -73,7 +73,8 @@ steering is off, because the default pad walks on the triggers. The code is
   confirms and B goes back on every screen. The original's buttons differ by
   screen: B confirms in the menus and uses the item in the inventory, A does
   nothing there, and only Start goes back. Start still goes back, and X still
-  does what it did. In a conversation B does nothing, so only Start skips it.
+  does what it did. In a conversation B does not skip: like any button it turns
+  the page, and only Start skips.
 - The jump from Normal switches to Sporty for the jump alone, standing, and back
   to Normal once he lands, so it is a standing jump; a running jump still wants
   L3.

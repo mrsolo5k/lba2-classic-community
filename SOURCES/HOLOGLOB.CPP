@@ -1089,9 +1089,7 @@ void HoloGlobe(S32 planet) {
                 if (MenuInput_Get() & MENU_INPUT_DOWN)
                     HoloAlpha = (HoloAlpha + holoRotStep) & 4095;
 
-                /* A alone (I_ACTION_ALWAYS) still does nothing here; with couch
-                   controls it confirms, as I_RETURN beside it. */
-                if ((((Input & ~I_ACTION_ALWAYS) == I_ACTION_M) OR((Input & ~I_ACTION_ALWAYS) == I_RETURN)) // espace
+                if (((Input == I_ACTION_M) OR(Input == I_RETURN)) // espace
                     AND(!FlagMap)) {
                     //					If the player can or cannot Zoom an other island...
                     if ((NumObjectif == 1000)     //	Twinsen

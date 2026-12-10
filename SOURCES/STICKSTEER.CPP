@@ -1,4 +1,3 @@
-#include "C_EXTERN.H"
 #include "INPUT.H"
 #include "JOYSTICK.H"
 #include "SETTINGS.H"
@@ -15,7 +14,7 @@ S32 StickSteerTurn = STICK_STEER_TURN_DEFAULT;
 #define STICK_STEER_WALK_LIMIT 1536
 
 /* The camera's forward heading, taken when the stick is pushed (STICKSTEER.H). */
-static S32 s_latched = FALSE;
+static S32 s_latched = 0;
 static S32 s_latchForward = 0;
 static S32 s_latchCubeMode = -1;
 
@@ -37,20 +36,19 @@ static S32 PastDeadzone(S16 x, S16 y) {
     return (fx * fx + fy * fy) >= dz * dz;
 }
 
-void StickSteer_Apply(void) {
-    T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
+void StickSteer_Apply(T_STICK_STEER *st) {
     S16 lx, ly, rx, ry;
     float sx, sy;
     S32 target, diff;
 
-    if (!StickSteer OR !JoystickIsPresent()) {
-        s_latched = FALSE;
+    if (!StickSteer || !JoystickIsPresent()) {
+        s_latched = 0;
         return;
     }
 
     JoystickGetLeftStick(&lx, &ly);
     if (!PastDeadzone(lx, ly)) {
-        s_latched = FALSE;
+        s_latched = 0;
         return;
     }
 
@@ -58,36 +56,36 @@ void StickSteer_Apply(void) {
     sx = (float)lx;
     sy = -(float)ly;
 
-    Input &= ~I_JOY;
+    st->input &= ~I_JOY;
 
     /* A ladder climbs and descends; the stick's vertical half says which. */
-    if (FlagClimbing) {
-        Input |= (sy >= 0.0f) ? I_UP : I_DOWN;
+    if (st->climbing) {
+        st->input |= (sy >= 0.0f) ? I_UP : I_DOWN;
         return;
     }
 
-    if (CubeMode == CUBE_INTERIEUR) {
+    if (st->interior) {
         target = StickSteer_IsoHeading(sx, sy);
     } else {
         JoystickGetRightStick(&rx, &ry);
-        if (!s_latched OR s_latchCubeMode != CubeMode OR PastDeadzone(rx, ry)) {
-            s_latchForward = StickSteer_CameraForward(BetaCam);
-            s_latchCubeMode = CubeMode;
-            s_latched = TRUE;
+        if (!s_latched || s_latchCubeMode != st->cubeMode || PastDeadzone(rx, ry)) {
+            s_latchForward = StickSteer_CameraForward(st->betaCam);
+            s_latchCubeMode = st->cubeMode;
+            s_latched = 1;
         }
         target = StickSteer_CameraHeading(s_latchForward, sx, sy);
     }
 
-    diff = StickSteer_Diff(ptrobj->Obj.Beta, target);
+    diff = StickSteer_Diff(st->beta, target);
 
     /* Mid-jump, and while an animation owns his rotation, he keeps his
        heading, as the tank turn's ManualRealAngle has him do. */
-    if (!(Jumping & 1023) AND !(ptrobj->WorkFlags & ANIM_MASTER_ROT)) {
-        ptrobj->Obj.Beta = StickSteer_TurnToward(ptrobj->Obj.Beta, target, StickSteerTurn);
+    if (st->canTurn) {
+        st->beta = StickSteer_TurnToward(st->beta, target, StickSteerTurn);
     }
 
-    if (diff <= STICK_STEER_WALK_LIMIT AND diff >= -STICK_STEER_WALK_LIMIT) {
-        Input |= I_UP;
+    if (diff <= STICK_STEER_WALK_LIMIT && diff >= -STICK_STEER_WALK_LIMIT) {
+        st->input |= I_UP;
     }
 }
 

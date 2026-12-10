@@ -42,7 +42,9 @@ void JoystickGetLeftStick(S16 *x, S16 *y);
 // pad's keys so the bindings do not see them. Couch controls (COUCHCTRL.CPP)
 // call this between the poll and the bindings' fold.
 void Joystick_TakeTriggers(S32 *left, S32 *right);
-// The same for one pad button, a K_GAMEPAD_* scancode.
+// Whether one pad button (a K_GAMEPAD_* scancode) is down, left in place.
+S32 Joystick_KeyDown(U32 key);
+// The same, taken out of the bindings for the rest of this poll.
 S32 Joystick_TakeKey(U32 key);
 
 // Session recording and the `stick` console command: put the three values back that

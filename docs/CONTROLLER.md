@@ -69,6 +69,11 @@ steering is off, because the default pad walks on the triggers. The code is
 - With L3's run and the left trigger both on, the one pressed last has the say.
 - The buttons in the table are taken from the bindings in play, so what they
   are bound to does not fire as well. Menus still see them.
+- **Outside play** (menus, inventory, behaviour menu, holomap, dialogue) A
+  confirms and B goes back on every screen. The original's buttons differ by
+  screen: B confirms in the menus and uses the item in the inventory, A does
+  nothing there, and only Start goes back. Start still goes back, and X still
+  does what it did. B in a dialogue skips it, as Start does.
 - The jump from Normal switches to Sporty for the jump alone, standing, and back
   to Normal once he lands, so it is a standing jump; a running jump still wants
   L3.

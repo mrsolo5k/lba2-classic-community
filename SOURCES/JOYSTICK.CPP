@@ -468,6 +468,13 @@ void Joystick_TakeTriggers(S32 *left, S32 *right) {
 }
 
 //***************************************************************************
+// Whether one pad button (a K_GAMEPAD_* scancode) is down this poll, leaving
+// it in place for the bindings and anything that reads the pad's keys.
+S32 Joystick_KeyDown(U32 key) {
+    return (TabKeys[PAD_KEY_INDEX(key)] & (U8)PAD_KEY_BIT(key)) ? 1 : 0;
+}
+
+//***************************************************************************
 // The same for one pad button (a K_GAMEPAD_* scancode): whether it is down,
 // and out of the bindings for the rest of this poll.
 S32 Joystick_TakeKey(U32 key) {

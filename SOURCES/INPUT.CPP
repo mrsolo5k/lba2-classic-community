@@ -208,6 +208,8 @@ static void PollInput(void) {
     GetInput(0);              // no norepeat keys
     if (s_couchTriggers)
         Couch_AddInput(&Input);
+    else
+        Couch_MenuInput(&Input);
 
     MyKey = Key;
     // Gamepad "press any key" parity: if no keyboard key was pressed this

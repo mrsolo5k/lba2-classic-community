@@ -75,6 +75,31 @@ void Couch_AddInput(U32 *input) {
     *input |= s_padInput;
 }
 
+void Couch_MenuInput(U32 *input) {
+    S32 a, b;
+
+    if (!CouchActive())
+        return;
+
+    /* Outside play the original's buttons differ from screen to screen: B
+       confirms in the menus and uses the item in the inventory, A does
+       nothing there, and only Start goes back. With couch controls A is the
+       one confirm (I_RETURN, what menus, the inventory, the behaviour menu and
+       the holomap take) and B the one back (I_MENUS, as Start). The pad keys
+       stay as they are for the screens that read them directly. */
+    a = Joystick_KeyDown(K_GAMEPAD_A);
+    b = Joystick_KeyDown(K_GAMEPAD_B);
+    if (a)
+        *input |= I_RETURN;
+    if (b) {
+        if (!a)
+            *input &= ~I_RETURN;
+        *input |= I_MENUS;
+        /* Held into play, it would toggle Discreet the moment the game resumes. */
+        s_toggleWas = 1;
+    }
+}
+
 S32 Couch_Update(T_COUCH *c) {
     S32 held, toggled, target, run, actionPressed;
 

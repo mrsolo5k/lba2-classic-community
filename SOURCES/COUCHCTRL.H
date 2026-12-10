@@ -51,6 +51,9 @@ extern void Couch_TakeTriggers(void);
    buttons it took (RT throws, RB dodges, B is the behaviour key, LB
    recentres the camera). */
 extern void Couch_AddInput(U32 *input);
+/* The same for every other poll (menus, inventory, dialogue, holomap): A
+   confirms and B goes back, on every screen. */
+extern void Couch_MenuInput(U32 *input);
 
 /* What Couch_Update reads of the game, and what it asks of it. The caller
    fills it from the game's state and sets the behaviour it names, so this

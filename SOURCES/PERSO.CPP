@@ -1328,11 +1328,10 @@ restartloop:
                 RestoreTimer();
             }
 
-            /* pad_couch: the triggers and the toggle choose the behaviour, and
-               the behaviour key is the toggle rather than the menu. */
+            /* pad_couch: the triggers and the toggle choose the behaviour; the
+               behaviour key still opens the menu. */
             {
                 T_COUCH couch;
-                S32 couchOwns = FALSE;
 
                 if (CouchControls) {
                     couch.input = Input;
@@ -1347,7 +1346,7 @@ restartloop:
                     couch.timeMs = TimerRefHR;
                     couch.loopStart = (ptrobj->FlagAnim == ANIM_REPEAT)
                         AND(ptrobj->Obj.LastFrame == ptrobj->Obj.LoopFrame);
-                    couchOwns = Couch_Update(&couch);
+                    Couch_Update(&couch);
                     Input = couch.input;
                     if (couch.setBehaviour >= 0) {
                         SaveTimer();
@@ -1358,7 +1357,7 @@ restartloop:
                     }
                 }
 
-                if (!couchOwns AND(Input & I_COMPORTEMENT)
+                if ((Input & I_COMPORTEMENT)
                         AND(ptrobj->Obj.Body.Num != -1)
                             AND !(ptrobj->WorkFlags & SKATING)
                                 AND((ptrobj->Move == MOVE_MANUAL)

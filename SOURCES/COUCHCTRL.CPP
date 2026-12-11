@@ -13,6 +13,7 @@
 S32 CouchControls = 0;
 S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
 S32 CouchHopSettle = COUCH_HOP_SETTLE_DEFAULT;
+S32 CouchJumpHold = COUCH_JUMP_HOLD_DEFAULT;
 
 static S32 s_fight = 0;    /* left trigger, this poll */
 static U32 s_padInput = 0; /* the Input bits the couch layout gives other buttons */
@@ -21,7 +22,8 @@ static S32 s_fightWas = 0; /* and as the last update saw them */
 static S32 s_runWas = 0;
 static S32 s_held = COUCH_HELD_NONE;
 static S32 s_discreet = 0;    /* the toggle: Discreet is the home mode */
-static S32 s_toggleWas = 0;   /* the toggle's key, as the last update saw it */
+static S32 s_toggle = 0;      /* B, the Discreet toggle, this poll */
+static S32 s_toggleWas = 0;   /* and as the last update saw it */
 static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
 static S32 s_runEffWas = 0;   /* running, as the last update decided */
 static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
@@ -31,6 +33,8 @@ static S32 s_pendingAt = 0;   /* when the pending behaviour was asked for (Timer
 static S32 s_movingWas = 0;   /* the left stick out of its deadzone, as the last update saw it */
 static S32 s_jump = 0;        /* A, this poll */
 static S32 s_jumpWas = 0;     /* and as the last update saw it */
+static S32 s_jumpAt = 0;      /* when A went down (TimerRefHR) */
+static S32 s_jumpFired = 0;   /* this press of A has jumped */
 static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
 
 static const T_SETTING CouchSettings[] = {
@@ -46,6 +50,10 @@ static const T_SETTING CouchSettings[] = {
      COUCH_HOP_SETTLE_MIN, COUCH_HOP_SETTLE_MAX, NULL, NULL, NULL, NULL,
      "Couch controls: ms the hero stays in his stance after a jump lands, a run ends or a fight is let go, before the home behaviour comes back",
      SETTING_RECORDED, SETTING_BEFORE_NONE},
+    {"GamepadCouchJumpHold", NULL, "pad_couch_jump_hold", &CouchJumpHold, SETTING_CLAMP, COUCH_JUMP_HOLD_DEFAULT,
+     COUCH_JUMP_HOLD_MIN, COUCH_JUMP_HOLD_MAX, NULL, NULL, NULL, NULL,
+     "Couch controls: ms A must be held to jump standing still, so a tap does not jump (moving, it jumps at once)",
+     SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
 
@@ -57,7 +65,8 @@ static S32 CouchSettingOn(void) {
 
 /* The layout's buttons in play. Only on foot in the everyday four: the buggy
    drives on the triggers (RT ahead, LT back), and a suit, a jetpack or the
-   horn keep every button they have without the setting. */
+   horn keep the buttons they have without the setting, but for LB and R3
+   (Couch_TakeTriggers). */
 static S32 CouchActive(void) {
     return CouchSettingOn() && s_onFoot;
 }
@@ -70,23 +79,33 @@ void Couch_TakeTriggers(void) {
         s_fight = 0;
         s_run = 0;
         s_jump = 0;
+        /* Off foot every button is the bindings' but two, which stay where
+           they are on foot so they never move: LB recentres the camera and
+           R3 opens the behaviour menu. */
+        if (CouchSettingOn()) {
+            if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
+                s_padInput |= I_RETURN;
+            if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
+                s_padInput |= I_COMPORTEMENT;
+        }
         return;
     }
 
     /* The couch layout, taken out of the bindings so nothing fires twice:
-       LT fights, L3 runs, RT dodges, A jumps, B is the behaviour key (the
-       Discreet toggle) and LB recentres the camera. X keeps its binding, each
-       behaviour's own move. RB throws, as its binding does
-       here and in every other mode. */
+       LT fights, L3 runs, RT dodges, A jumps, B toggles Discreet, LB
+       recentres the camera and R3 opens the behaviour menu (health, magic,
+       money). X keeps its binding, each behaviour's own move; RB throws, as
+       its binding does here and in every other mode. */
     Joystick_TakeTriggers(&s_fight, &dodgeDown);
     s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
     s_jump = Joystick_TakeKey(K_GAMEPAD_A);
     if (dodgeDown)
         s_padInput |= I_ESQUIVE;
-    if (Joystick_TakeKey(K_GAMEPAD_B))
-        s_padInput |= I_COMPORTEMENT;
+    s_toggle = Joystick_TakeKey(K_GAMEPAD_B);
     if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
         s_padInput |= I_RETURN;
+    if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
+        s_padInput |= I_COMPORTEMENT;
 }
 
 void Couch_AddInput(U32 *input) {
@@ -136,7 +155,7 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
     }
 }
 
-S32 Couch_Update(T_COUCH *c) {
+void Couch_Update(T_COUCH *c) {
     S32 held, toggled, target, run, jumpPressed, moving, moved;
 
     c->setBehaviour = -1;
@@ -153,7 +172,7 @@ S32 Couch_Update(T_COUCH *c) {
         s_runEffWas = 0;
         s_pending = -1;
         s_hop = 0;
-        return 0;
+        return;
     }
 
     {
@@ -179,24 +198,30 @@ S32 Couch_Update(T_COUCH *c) {
 
     held = Couch_HeldMode(run, s_fight, s_runEffWas, s_fightWas, s_held);
     s_runEffWas = run;
-    toggled = (c->input & I_COMPORTEMENT) && !s_toggleWas;
-    s_toggleWas = (c->input & I_COMPORTEMENT) ? 1 : 0;
+    toggled = s_toggle && !s_toggleWas;
+    s_toggleWas = s_toggle;
     s_runWas = s_run;
     s_fightWas = s_fight;
-    jumpPressed = s_jump && !s_jumpWas;
+    if (s_jump && !s_jumpWas) {
+        s_jumpAt = c->timeMs;
+        s_jumpFired = 0;
+    }
     s_jumpWas = s_jump;
+    jumpPressed = Couch_JumpNow(s_jump, s_jumpFired, moving, c->timeMs - s_jumpAt, CouchJumpHold);
+    if (jumpPressed)
+        s_jumpFired = 1;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
-       behaviour key keeps its menu, which is how the player leaves them. */
+       buttons are the bindings' (CouchActive), and nothing is chosen here. */
     if (!Couch_IsEveryday(c->comportement)) {
         s_held = held;
-        return 0;
+        return;
     }
 
     /* The conditions the original's direct behaviour keys (F5-F8) are held to. */
     if (!c->canChange) {
         s_held = held;
-        return 1;
+        return;
     }
 
     if (toggled)
@@ -252,7 +277,6 @@ S32 Couch_Update(T_COUCH *c) {
     }
 
     s_held = held;
-    return 1;
 }
 
 void Couch_ReadConfig(void) {

@@ -70,6 +70,15 @@ static void test_hop_settles(void) {
     ASSERT_TRUE(Couch_HopSettled(0, 1, 0));                                /* 0: at once on the loop */
 }
 
+static void test_jump_hold(void) {
+    ASSERT_TRUE(Couch_JumpNow(1, 0, 1, 0, 500));    /* moving: at once */
+    ASSERT_TRUE(!Couch_JumpNow(1, 0, 0, 499, 500)); /* standing: a tap does not jump */
+    ASSERT_TRUE(Couch_JumpNow(1, 0, 0, 500, 500));  /* standing: held long enough */
+    ASSERT_TRUE(!Couch_JumpNow(1, 1, 1, 900, 500)); /* one jump a press */
+    ASSERT_TRUE(!Couch_JumpNow(0, 0, 1, 0, 500));   /* not down */
+    ASSERT_TRUE(Couch_JumpNow(1, 0, 0, 0, 0));      /* 0: at once standing too */
+}
+
 static void test_settles(void) {
     ASSERT_TRUE(Couch_Settles(COUCH_C_SPORTIF, COUCH_C_NORMAL));
     ASSERT_TRUE(Couch_Settles(COUCH_C_AGRESSIF, COUCH_C_DISCRET));
@@ -88,6 +97,7 @@ int main(void) {
     RUN_TEST(test_hop);
     RUN_TEST(test_hop_settles);
     RUN_TEST(test_settles);
+    RUN_TEST(test_jump_hold);
     TEST_SUMMARY();
     return test_failures != 0;
 }

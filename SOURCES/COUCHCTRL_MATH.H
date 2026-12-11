@@ -74,6 +74,18 @@ static inline S32 Couch_Settles(S32 comportement, S32 target) {
            (target == COUCH_C_NORMAL || target == COUCH_C_DISCRET);
 }
 
+/* The jump button: moving, a press jumps at once; standing, it must be held
+ * `holdMs` (pad_couch_jump_hold) first, so a quick tap does not jump. One jump
+ * a press (`fired`). `heldMs` is how long it has been down. */
+#define COUCH_JUMP_HOLD_DEFAULT 500
+#define COUCH_JUMP_HOLD_MIN 0
+#define COUCH_JUMP_HOLD_MAX 2000
+static inline S32 Couch_JumpNow(S32 down, S32 fired, S32 moving, S32 heldMs, S32 holdMs) {
+    if (!down || fired)
+        return 0;
+    return moving || heldMs >= holdMs;
+}
+
 #define COUCH_HOP_SETTLE_DEFAULT 800
 #define COUCH_HOP_SETTLE_MIN 0
 #define COUCH_HOP_SETTLE_MAX 3000

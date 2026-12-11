@@ -56,23 +56,25 @@ steering is off, because the default pad walks on the triggers. The code is
 |-------|-----------|
 | Left stick click (L3) | Sporty: he runs, the behaviour button jumps. A click runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
-| B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
+| B | switches Discreet on and off; it stays on |
 | Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise. Out of a run, a jump or a fight it comes back after `pad_couch_settle` ms (800) on his stance loop's first frame, so it does not pop in; pushing the stick again from centre in that pause brings it back at once |
-| A | jump, in all four (a jump from Discreet switches Discreet off): outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
+| A | jump, in all four (a jump from Discreet switches Discreet off). Moving, at once; standing, A must be held `pad_couch_jump_hold` ms (500) first, so a tap does not jump. Outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
-| Right trigger | dodge roll (R3 still dodges too) |
+| Right trigger | dodge roll |
 | LB | recentre the camera |
+| R3 | the behaviour key: opens the behaviour menu, where health, magic and money show, in every mode (Ctrl on the keyboard too) |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With L3's run and the left trigger both on, the one pressed last has the say.
-- The triggers, L3, A, B and LB are taken from the bindings while Twinsen walks in one
+- The triggers, L3, A, B, LB and R3 are taken from the bindings while Twinsen walks in one
   of the four everyday behaviours, so what they are bound to does not fire as
   well. Menus still see them. Anywhere else in play (the buggy, a suit, a
   jetpack, the horn) every button is the bindings' again, so RT and LT drive
-  the buggy and RB shoots from it.
+  the buggy and RB shoots from it; only LB (recentre) and R3 (behaviour menu)
+  stay as on foot, so they never move. L3 dodges there.
 - **Outside play** (menus, inventory, behaviour menu, holomap, dialogue) A
   confirms and B goes back on every screen. The original's buttons differ by
   screen: B confirms in the menus and uses the item in the inventory, A does
@@ -197,6 +199,7 @@ completes names.
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
 | `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
 | `pad_couch` / `pad_couch_run` | couch controls on/off / run toggles (1) or holds (0) (see [Couch controls](#couch-controls)) |
+| `pad_couch_jump_hold` | ms A must be held to jump standing still (0-2000, 500) |
 | `pad_couch_settle` | ms after a jump lands, a run ends or a fight is let go before Normal or Discreet comes back (0-3000, 800) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |

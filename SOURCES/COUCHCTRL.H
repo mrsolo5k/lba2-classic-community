@@ -14,7 +14,9 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *   (X) jumps. By default a click starts it and it ends when he stops
  *   walking; with pad_couch_run at 0 it lasts while L3 is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;
- * - B is the behaviour key: it switches Discreet on and off, and it stays on;
+ * - B switches Discreet on and off, and it stays on; R3 opens the behaviour
+ *   menu, which shows health, magic and money, in every mode (the keyboard's
+ *   behaviour key still does too);
  * - letting go of L3 or the left trigger goes back to the home mode, Discreet
  *   when it is on and Normal otherwise;
  * - A jumps in all four, through Sporty for the jump alone, and the behaviour
@@ -23,10 +25,11 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * - RB throws the magic ball (or the weapon in hand), as it does in the buggy
  *   and every other mode; the right trigger dodges; LB recentres the camera.
  *
- * The triggers, L3, A, B and LB are taken from the bindings while the hero walks in one of
+ * The triggers, L3, A, B, LB and R3 are taken from the bindings while the hero walks in one of
  * the four, so whatever they were bound to does not fire too; the menus still
  * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
- * the horn) they are the bindings' again: RT and LT drive the buggy.
+ * the horn) they are the bindings' again: RT and LT drive the buggy. Only LB
+ * (the camera) and R3 (the behaviour menu) stay as on foot in every mode.
  * The mode icon shows only when Discreet is switched, not on every press.
  *
  * A change is made only when the triggers or the toggle change, so a
@@ -49,13 +52,16 @@ extern S32 CouchRunToggle;
 /* pad_couch_settle: ms the hero stays in his stance after a jump lands, a run
    ends or a fight is let go, before the home behaviour comes back on his stance loop's first frame. */
 extern S32 CouchHopSettle;
+/* pad_couch_jump_hold: ms A must be held to jump standing still; moving, it
+   jumps at once. */
+extern S32 CouchJumpHold;
 
 /* The poll's hook, between the pad's poll and the bindings' fold: with the
    setting on, takes the triggers out of the bindings and keeps them here. */
 extern void Couch_TakeTriggers(void);
 /* After the bindings' fold: adds the Input bits the couch layout gives the
-   buttons it took (RT dodges, B is the behaviour key, LB recentres the
-   camera). */
+   buttons it took (RT dodges, LB recentres the camera, R3 opens the
+   behaviour menu). */
 extern void Couch_AddInput(U32 *input);
 /* Before the fold in every other poll: in a conversation (`inDialogue`) takes
    B out of the pad's keys, so it does nothing there. */
@@ -87,10 +93,10 @@ typedef struct {
 } T_COUCH;
 
 /* The main loop's hook, where it handles the behaviour keys. With the setting
-   on, says the behaviour the triggers and the toggle ask for and returns TRUE,
-   so the caller skips the behaviour menu; otherwise asks for nothing and
-   returns FALSE. */
-extern S32 Couch_Update(T_COUCH *c);
+   on, says the behaviour the triggers and the toggle ask for. The behaviour
+   key (R3, Ctrl) still opens the menu, the one place health, magic and money
+   show. */
+extern void Couch_Update(T_COUCH *c);
 
 /* The cfg key, the console cvar and the table, for the surfaces that serve
    every setting (CONFIG_FILE.CPP, CONSOLE_CMD.CPP). */

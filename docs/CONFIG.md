@@ -72,6 +72,7 @@ lba2.cfg stores user preferences and last-save info. Read at startup, written at
 | GamepadStickSteerTurn | int | 16–1024 | 112 | Stick steering's turn speed, angle units per simulation step |
 | GamepadCouchControls | int | 0, 1 | 0 | 1 = with stick steering on, the triggers hold Sporty and Aggressive and the behaviour key toggles Discreet; 0 = the behaviour menu, the original. See [CONTROLLER.md](CONTROLLER.md#couch-controls) |
 | GamepadCouchRunToggle | int | 0, 1 | 1 | Couch controls: 1 = an L3 click runs until the hero stops walking; 0 = runs while held |
+| GamepadCouchJumpHold | int | 0–2000 | 500 | Couch controls: ms A must be held to jump standing still, so a tap does not jump; moving, it jumps at once (cvar `pad_couch_jump_hold`) |
 | GamepadCouchSettle | int | 0–3000 | 800 | Couch controls: ms the hero stays in his stance after a jump lands, a run ends or a fight is let go, before Normal or Discreet comes back (cvar `pad_couch_settle`) |
 | CompressSave | int | 0, 1 | 1 | 0=uncompressed saves, 1=compressed |
 | Version | int | 0–5, distributor ID | 0 (UNKNOWN_VERSION) | Which publisher's edition this is (`DistribVersion`): Activision, EA, Virgin, regional variants. Installer-written; set via the `distrib` console command. See [VERSIONS.md](VERSIONS.md) |

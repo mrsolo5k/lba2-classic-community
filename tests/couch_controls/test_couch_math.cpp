@@ -62,10 +62,10 @@ static void test_hop(void) {
 }
 
 static void test_hop_settles(void) {
-    ASSERT_TRUE(!Couch_HopSettled(0, 1));                          /* just landed */
-    ASSERT_TRUE(!Couch_HopSettled(COUCH_HOP_SETTLE_MS, 0));        /* mid-loop */
-    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MS, 1));         /* loop comes round */
-    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MAX_MS, 0));     /* the cap */
+    ASSERT_TRUE(!Couch_HopSettled(0, 1));                      /* just landed */
+    ASSERT_TRUE(!Couch_HopSettled(COUCH_HOP_SETTLE_MS, 0));    /* mid-loop */
+    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MS, 1));     /* loop comes round */
+    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MAX_MS, 0)); /* the cap */
 }
 
 int main(void) {

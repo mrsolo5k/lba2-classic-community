@@ -18,6 +18,7 @@
 #include "../RETAILFIX.H"  // fix_* cvars
 #include "../SCENEKEEP.H"  // scene_keep
 #include "../STICKSTEER.H" // pad_steer
+#include "../COUCHCTRL.H"  // pad_couch
 #include <POLYGON/POLYFILT.H>
 
 extern S32 GfxDitherShading;
@@ -3071,6 +3072,7 @@ void Console_RegisterAll(void) {
     RetailFix_RegisterCvars();
     SceneKeep_RegisterCvars();
     StickSteer_RegisterCvars();
+    Couch_RegisterCvars();
     ConfigFile_RegisterCvars();
     Audio_RegisterCvars();
 }

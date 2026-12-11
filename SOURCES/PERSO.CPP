@@ -37,6 +37,7 @@ extern S32 GfxDitherShading;
 
 #include <SVGA/SCREEN.H>
 #include <SYSTEM/KEYBOARD_KEYS.H>
+#include "COUCHCTRL.H" /* Couch_Update: the triggers and the toggle choose the behaviour */
 #include "FOLLOWCAM.H"
 #include "FOLLOWCAM_CFG.H"  /* the *_DEFAULT tunables, read and written by the cfg below */
 #include "FOLLOWCAM_MATH.H" /* FollowCamIsoStep: one frame of the interior follow */
@@ -1327,12 +1328,38 @@ restartloop:
                 RestoreTimer();
             }
 
-            if ((Input & I_COMPORTEMENT)
-                    AND(ptrobj->Obj.Body.Num != -1)
-                        AND !(ptrobj->WorkFlags & SKATING)
-                            AND((ptrobj->Move == MOVE_MANUAL)
-                                    OR(ptrobj->Move == MOVE_BUGGY_MANUAL))) {
-                MenuComportement(FALSE);
+            /* pad_couch: the triggers and the toggle choose the behaviour, and
+               the behaviour key is the toggle rather than the menu. */
+            {
+                T_COUCH couch;
+                S32 couchOwns = FALSE;
+
+                if (CouchControls) {
+                    couch.input = Input;
+                    couch.comportement = Comportement;
+                    couch.canChange = (PtrComportement->Flags & CF_COMPORTEMENT) AND(ptrobj->Obj.Body.Num != -1)
+                        AND !(ptrobj->WorkFlags & SKATING) AND(ptrobj->Move == MOVE_MANUAL);
+                    couch.settled = !(Jumping & 1023) AND(ptrobj->FlagAnim == ANIM_REPEAT)
+                                        AND !(ptrobj->WorkFlags & FALLING);
+                    couch.jumping = Jumping & 1023;
+                    couch.canHop = !Pushing AND !FlagClimbing;
+                    couchOwns = Couch_Update(&couch);
+                    if (couch.setBehaviour >= 0) {
+                        SaveTimer();
+                        SetComportement((U8)couch.setBehaviour);
+                        if (couch.showIcon)
+                            IncrustComportement(Comportement);
+                        RestoreTimer();
+                    }
+                }
+
+                if (!couchOwns AND(Input & I_COMPORTEMENT)
+                        AND(ptrobj->Obj.Body.Num != -1)
+                            AND !(ptrobj->WorkFlags & SKATING)
+                                AND((ptrobj->Move == MOVE_MANUAL)
+                                        OR(ptrobj->Move == MOVE_BUGGY_MANUAL))) {
+                    MenuComportement(FALSE);
+                }
             }
 
             // changement d'arme ou de comportement

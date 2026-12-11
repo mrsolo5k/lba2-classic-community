@@ -70,6 +70,8 @@ lba2.cfg stores user preferences and last-save info. Read at startup, written at
 | GamepadDeadzone | int | 0–32767 | 13107 on Vita; 8000 elsewhere | Shared by both sticks and the analog camera. Vita defaults to 40% of the axis range; other builds use about 24%. Explicit profile or game-data values override the compiled default; the built-in template leaves this key unset |
 | GamepadStickSteer | int | 0, 1 | 0 | 1 = the left stick points the way the hero walks, relative to the screen; 0 = tank turning, the original. See [CONTROLLER.md](CONTROLLER.md#stick-steering) |
 | GamepadStickSteerTurn | int | 16–1024 | 112 | Stick steering's turn speed, angle units per simulation step |
+| GamepadCouchControls | int | 0, 1 | 0 | 1 = with stick steering on, the triggers hold Sporty and Aggressive and the behaviour key toggles Discreet; 0 = the behaviour menu, the original. See [CONTROLLER.md](CONTROLLER.md#couch-controls) |
+| GamepadCouchRunToggle | int | 0, 1 | 1 | Couch controls: 1 = a right-trigger press runs until the hero stops walking; 0 = runs while held |
 | CompressSave | int | 0, 1 | 1 | 0=uncompressed saves, 1=compressed |
 | Version | int | 0–5, distributor ID | 0 (UNKNOWN_VERSION) | Which publisher's edition this is (`DistribVersion`): Activision, EA, Virgin, regional variants. Installer-written; set via the `distrib` console command. See [VERSIONS.md](VERSIONS.md) |
 | Version_US | int | any | -1 when absent | Read into `Version_US` and never used anywhere. Unrelated to `Version`. See [VERSIONS.md](VERSIONS.md#version_us) |

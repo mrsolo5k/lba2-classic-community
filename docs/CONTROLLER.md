@@ -57,8 +57,8 @@ steering is off, because the default pad walks on the triggers. The code is
 | Left stick click (L3) | Sporty: he runs, the behaviour button jumps. A click runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
 | B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
-| Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise |
-| A | jump, in all four: outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least 300 ms, at most 1.2 s) |
+| Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise. Out of a run it comes back after `pad_couch_settle` ms (800) on his stance loop's first frame, so it does not pop in |
+| A | jump, in all four: outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll (R3 still dodges too) |
@@ -197,6 +197,7 @@ completes names.
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
 | `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
 | `pad_couch` / `pad_couch_run` | couch controls on/off / run toggles (1) or holds (0) (see [Couch controls](#couch-controls)) |
+| `pad_couch_settle` | ms after a jump lands or a run ends before Normal or Discreet comes back (0-3000, 800) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |
 | `cam_mouse_x` / `cam_mouse_y` | mouse orbit / elevation sensitivity (1-10) |

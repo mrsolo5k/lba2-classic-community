@@ -62,16 +62,18 @@ static inline S32 Couch_WantsHop(S32 jumpPressed, S32 comportement) {
            comportement != COUCH_C_SPORTIF;
 }
 
-/* After a hop lands, the hero stays in Sporty a moment and goes back when his
- * looping animation comes round to its first frame, so the change of stance
- * does not cut a landing short. A cap keeps a loop that never comes round from
- * holding it for ever. Times in ms since the landing. */
-#define COUCH_HOP_SETTLE_MS 300
-#define COUCH_HOP_SETTLE_MAX_MS 1200
-static inline S32 Couch_HopSettled(S32 sinceLanding, S32 loopStart) {
-    if (sinceLanding >= COUCH_HOP_SETTLE_MAX_MS)
+/* After a jump lands or a run ends, the hero stays in Sporty for `settleMs` (pad_couch_settle)
+ * and goes back when his looping animation comes round to its first frame, so
+ * the change of stance does not cut a landing short. A cap keeps a loop that
+ * never comes round from holding it for ever. Times in ms since the landing. */
+#define COUCH_HOP_SETTLE_DEFAULT 800
+#define COUCH_HOP_SETTLE_MIN 0
+#define COUCH_HOP_SETTLE_MAX 3000
+#define COUCH_HOP_SETTLE_LOOP_MS 900 /* how long past settleMs it waits for the loop */
+static inline S32 Couch_HopSettled(S32 sinceLanding, S32 loopStart, S32 settleMs) {
+    if (sinceLanding >= settleMs + COUCH_HOP_SETTLE_LOOP_MS)
         return 1;
-    return sinceLanding >= COUCH_HOP_SETTLE_MS && loopStart;
+    return sinceLanding >= settleMs && loopStart;
 }
 
 /* Couch controls only move between the four everyday behaviours; the suits,

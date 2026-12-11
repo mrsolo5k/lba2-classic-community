@@ -8,6 +8,87 @@ UI navigation uses fixed controls, independent of gameplay movement: the left st
 
 Keyboard navigation uses arrows and keypad 8/2/4/6. These UI controls are not configurable and have no binding editor or config entries; Options → Controls edits gameplay bindings only. See [MENU.md](MENU.md#navigation).
 
+## Stick steering
+
+Off by default, the original steers like a tank: up walks forward, left and right
+turn the hero where he stands. Options → Controls → **Left stick: Steer** (cfg
+`GamepadStickSteer`, cvar `pad_steer`) makes the left stick point the way the hero
+walks instead. A push past the deadzone names a direction on screen; he turns
+toward it, on the spot first if it is more than a quarter-turn and a half behind
+him, and walks there. The code is [SOURCES/STICKSTEER.CPP](../SOURCES/STICKSTEER.CPP),
+its angle arithmetic [SOURCES/STICKSTEER_MATH.H](../SOURCES/STICKSTEER_MATH.H), host
+tested in `tests/stick_steer`.
+
+- **Indoors** the isometric screen has one fixed orientation, so stick up walks up
+  the screen and right walks right, with the projection's flattened diagonals
+  taken into account.
+- **Outdoors** the direction is relative to where the camera looks. The camera's
+  heading is taken when the stick is pushed and held until it returns to centre,
+  the right stick orbits the camera, or the scene changes, so the Auto camera
+  swinging round behind the hero does not change what the stick means mid-stride.
+- **Speed** is still the behaviour's: the walk is the animation's, as in the
+  original, and the stick only chooses the direction. There is no walking
+  backwards; down walks toward the camera.
+- **Where it does not apply:** ladders (up climbs, down descends), mid-jump and
+  while an animation owns the hero's rotation (he keeps his heading), the buggy,
+  and the menus. The keyboard, the D-pad and the triggers keep their bindings.
+- **Recording:** a session recording does not carry the left stick's axes, so a
+  replay of a steered session diverges.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `GamepadStickSteer` | 0 | 1 = left stick points the way the hero walks; 0 = tank turning, the original |
+| `GamepadStickSteerTurn` | 112 | how fast he turns toward the stick, in angle units a step (4096 to the turn, 16-1024) |
+
+## Couch controls
+
+Off by default, the original changes behaviour (Normal, Sporty, Aggressive,
+Discreet) from the behaviour menu or with F5-F8, and the behaviour button does
+the current behaviour's move. Options → Controls → **Behaviour: Triggers** (cfg
+`GamepadCouchControls`, cvar `pad_couch`) lets the pad choose it directly. It
+works together with [stick steering](#stick-steering) and does nothing while
+steering is off, because the default pad walks on the triggers. The code is
+[SOURCES/COUCHCTRL.CPP](../SOURCES/COUCHCTRL.CPP), its choice
+[SOURCES/COUCHCTRL_MATH.H](../SOURCES/COUCHCTRL_MATH.H), host tested in
+`tests/couch_controls`.
+
+| Input | Behaviour |
+|-------|-----------|
+| Left stick click (L3) | Sporty: he runs, the behaviour button jumps. A click runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
+| Left trigger held | Aggressive: the behaviour button punches |
+| B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
+| Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise |
+| Behaviour button (X) in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
+| Right trigger | throw: the magic ball, or the weapon in hand |
+| RB | dodge roll (R3 still dodges too) |
+| LB | recentre the camera |
+
+- **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
+  default): with Toggle, running ends when the stick returns to centre or the left trigger
+  is pressed. The left trigger is always held, never toggled.
+- With L3's run and the left trigger both on, the one pressed last has the say.
+- The buttons in the table are taken from the bindings in play, so what they
+  are bound to does not fire as well. Menus still see them.
+- **Outside play** (menus, inventory, behaviour menu, holomap, dialogue) A
+  confirms and B goes back on every screen. The original's buttons differ by
+  screen: B confirms in the menus and uses the item in the inventory, A does
+  nothing there, and only Start goes back. Start still goes back, and X still
+  does what it did. In a conversation B does nothing, not even turn the page;
+  only Start skips.
+- The jump from Normal switches to Sporty for the jump alone, standing, and back
+  to Normal once he lands, so it is a standing jump; a running jump still wants
+  L3.
+- A change waits for a jump, a punch or a fall to finish, because a new
+  behaviour starts standing. The behaviour icon shows only when the toggle
+  changes it.
+- A change is made only when the triggers or the toggle change, so a behaviour
+  a scene's script sets stands until the player asks for another.
+- Only Normal, Sporty, Aggressive and Discreet are chosen this way. In the
+  diving suit, with a jetpack, the horn or the buggy, the behaviour button
+  opens the menu as in the original, which is how the player leaves them.
+- **Recording:** a session recording does not carry the triggers, so a replay
+  of such a session diverges.
+
 ## Manual camera (Auto camera mode)
 
 In exterior scenes with Auto camera (`FollowCamera`) on, the player can orbit,
@@ -109,6 +190,8 @@ completes names.
 | `cam_stick_analog` | analog right-stick camera in Auto cam (off = digital bindings) |
 | `cam_stick_max_x` / `cam_stick_max_y` | right-stick orbit / elevation speed ceiling (at sens 10) |
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
+| `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
+| `pad_couch` / `pad_couch_run` | couch controls on/off / run toggles (1) or holds (0) (see [Couch controls](#couch-controls)) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |
 | `cam_mouse_x` / `cam_mouse_y` | mouse orbit / elevation sensitivity (1-10) |

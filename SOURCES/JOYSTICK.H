@@ -33,6 +33,20 @@ S32 JoystickIsPresent(void);
 // (EXTFUNC) when it owns the right stick.
 void JoystickGetRightStick(S16 *x, S16 *y);
 
+// Raw left-stick axes (SDL units, -32767..32767, Y+ = down), cached each frame
+// by UpdateJoystick. Writes 0,0 when no pad is open. Used by stick steering
+// (STICKSTEER.CPP). A session recording does not carry them.
+void JoystickGetLeftStick(S16 *x, S16 *y);
+
+// Whether each trigger is past the deadzone this poll, then clear both from the
+// pad's keys so the bindings do not see them. Couch controls (COUCHCTRL.CPP)
+// call this between the poll and the bindings' fold.
+void Joystick_TakeTriggers(S32 *left, S32 *right);
+// Whether one pad button (a K_GAMEPAD_* scancode) is down, left in place.
+S32 Joystick_KeyDown(U32 key);
+// The same, taken out of the bindings for the rest of this poll.
+S32 Joystick_TakeKey(U32 key);
+
 // Session recording and the `stick` console command: put the three values back that
 // UpdateJoystick derives and clears on every poll. Called between that clear and the
 // read, which is where the input poll's hooks sit.

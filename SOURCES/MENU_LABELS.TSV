@@ -20,6 +20,12 @@ MENU_LABEL_OUTDOORS_AUTO	Outdoors: Auto	Extérieurs : Auto	Außen: Auto	Exterior
 MENU_LABEL_OUTDOORS_CLASSIC	Outdoors: Classic	Extérieurs : Classique	Außen: Klassisch	Exteriores: Clásica	Esterni: Classica	Exteriores: Clássica
 MENU_LABEL_INDOORS_FOLLOW	Indoors: Follow	Intérieurs : Suivi	Innen: Folgen	Interiores: Seguir	Interni: Segui	Interiores: Seguir
 MENU_LABEL_INDOORS_CLASSIC	Indoors: Classic	Intérieurs : Classique	Innen: Klassisch	Interiores: Clásica	Interni: Classica	Interiores: Clássica
+MENU_LABEL_STICK_STEER	Left stick: Steer	Stick gauche : Diriger	Linker Stick: Lenken	Stick izquierdo: Dirigir	Stick sinistro: Dirigi	Analógico esquerdo: Direcionar
+MENU_LABEL_STICK_TANK	Left stick: Classic	Stick gauche : Classique	Linker Stick: Klassisch	Stick izquierdo: Clásico	Stick sinistro: Classico	Analógico esquerdo: Clássico
+MENU_LABEL_BEHAVIOUR_TRIGGERS	Behaviour: Triggers	Comportement : Gâchettes	Verhalten: Trigger	Comportamiento: Gatillos	Comportamento: Grilletti	Comportamento: Gatilhos
+MENU_LABEL_BEHAVIOUR_MENU	Behaviour: Menu	Comportement : Menu	Verhalten: Menü	Comportamiento: Menú	Comportamento: Menu	Comportamento: Menu
+MENU_LABEL_RUN_TOGGLE	Run: Toggle	Course : Bascule	Laufen: Umschalten	Correr: Alternar	Corsa: Alterna	Correr: Alternar
+MENU_LABEL_RUN_HOLD	Run: Hold	Course : Maintenir	Laufen: Halten	Correr: Mantener	Corsa: Tieni premuto	Correr: Segurar
 MENU_LABEL_CONTROLLER	Controls	Contrôles	Steuerung	Controles	Controlli	Controles
 MENU_LABEL_GAME_CONTROLLER	Configure gamepad	Configuration manette	Gamepad konfigurieren	Configurar mando	Configura gamepad	Configurar gamepad
 MENU_LABEL_GAME_SAVED	Game saved	Partie sauvegardée	Spiel gespeichert	Partida guardada	Partita salvata	Jogo salvo

@@ -28,6 +28,7 @@ static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
 static S32 s_hop = 0;         /* a jump through Sporty: 2 = started this frame, 1 = in the air */
 static S32 s_pendingAt = 0;   /* when the pending behaviour was asked for (TimerRefHR) */
+static S32 s_movingWas = 0;   /* the left stick out of its deadzone, as the last update saw it */
 static S32 s_jump = 0;        /* A, this poll */
 static S32 s_jumpWas = 0;     /* and as the last update saw it */
 static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
@@ -43,7 +44,7 @@ static const T_SETTING CouchSettings[] = {
      SETTING_RECORDED, SETTING_BEFORE_NONE},
     {"GamepadCouchSettle", NULL, "pad_couch_settle", &CouchHopSettle, SETTING_CLAMP, COUCH_HOP_SETTLE_DEFAULT,
      COUCH_HOP_SETTLE_MIN, COUCH_HOP_SETTLE_MAX, NULL, NULL, NULL, NULL,
-     "Couch controls: ms the hero stays in Sporty after a jump lands or a run ends, before the home behaviour comes back",
+     "Couch controls: ms the hero stays in his stance after a jump lands, a run ends or a fight is let go, before the home behaviour comes back",
      SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
@@ -136,7 +137,7 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
 }
 
 S32 Couch_Update(T_COUCH *c) {
-    S32 held, toggled, target, run, jumpPressed;
+    S32 held, toggled, target, run, jumpPressed, moving, moved;
 
     c->setBehaviour = -1;
     c->showIcon = 0;
@@ -155,7 +156,7 @@ S32 Couch_Update(T_COUCH *c) {
         return 0;
     }
 
-    if (CouchRunToggle) {
+    {
         S16 lx, ly;
         float fx, fy, dz;
 
@@ -163,8 +164,13 @@ S32 Couch_Update(T_COUCH *c) {
         fx = (float)lx;
         fy = (float)ly;
         dz = (float)JoystickDeadzone;
-        s_runLatched = Couch_RunLatch(s_runLatched, s_run && !s_runWas, (fx * fx + fy * fy) >= dz * dz,
-                                      s_fight && !s_fightWas);
+        moving = (fx * fx + fy * fy) >= dz * dz;
+    }
+    moved = moving && !s_movingWas; /* the stick pushed again from centre */
+    s_movingWas = moving;
+
+    if (CouchRunToggle) {
+        s_runLatched = Couch_RunLatch(s_runLatched, s_run && !s_runWas, moving, s_fight && !s_fightWas);
         run = s_runLatched;
     } else {
         s_runLatched = 0;
@@ -223,17 +229,20 @@ S32 Couch_Update(T_COUCH *c) {
         if (s_pending >= 0)
             s_hop = 2;
     } else if (jumpPressed && s_pending < 0 && c->settled && c->canHop && Couch_WantsHop(1, c->comportement)) {
+        /* A jump ends Discreet: he lands in Normal. */
+        s_discreet = 0;
         c->setBehaviour = COUCH_C_SPORTIF;
         c->input |= I_ACTION_M;
         s_hop = 2;
     } else if (s_pending >= 0 && c->settled && !s_hop &&
-               (c->comportement != COUCH_C_SPORTIF || s_pending == COUCH_C_AGRESSIF ||
+               (!Couch_Settles(c->comportement, s_pending) || moved ||
                 Couch_HopSettled(c->timeMs - s_pendingAt, c->loopStart, CouchHopSettle))) {
         /* SetComportement starts the new behaviour standing, so it waits for a
-           jump, a punch or a fall to finish rather than cut it short. Out of
-           Sporty, after a run or a jump, it also waits pad_couch_settle ms and
-           his stance loop's first frame, so Normal does not pop in; a fight
-           press is at once. */
+           jump, a punch or a fall to finish rather than cut it short. Back home
+           out of Sporty or Aggressive (a run, a jump, a fight let go) it also
+           waits pad_couch_settle ms and his stance loop's first frame, so the
+           home stance does not pop in, unless the stick is pushed again from
+           centre: then he walks off in it at once. */
         if (s_pending != c->comportement) {
             c->setBehaviour = s_pending;
             c->showIcon = s_pendingIcon;

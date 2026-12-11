@@ -218,9 +218,17 @@ void LeaveBuggy(U8 newcomportement) {
     //----- Restaure buggy scénarique
 
     /* No car was ever met in this game: a test drive, and its car vanishes
-       with the ride. NUM_BUGGY would be the hero himself. */
-    if (!NumBuggy)
+       with the ride. NUM_BUGGY would be the hero himself. ObjectClear above
+       zeroed his place, which the story's car would give back by setting him
+       down beside itself: he stands where the car stood. */
+    if (!NumBuggy) {
+        ptrobj->Obj.X = ptb->X;
+        ptrobj->Obj.Y = ptb->Y;
+        ptrobj->Obj.Z = ptb->Z;
+        ptrobj->Obj.Beta = ptb->Beta;
+        ClearRealAngle(ptrobj);
         return;
+    }
 
     ptrobj = &ListObjet[NUM_BUGGY];
 

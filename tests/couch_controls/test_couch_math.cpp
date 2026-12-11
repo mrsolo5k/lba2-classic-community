@@ -52,13 +52,20 @@ static void test_only_the_everyday_four(void) {
     ASSERT_TRUE(!Couch_IsEveryday(4) && !Couch_IsEveryday(-1));
 }
 
-static void test_hop_from_normal(void) {
-    ASSERT_TRUE(Couch_WantsHop(1, COUCH_HELD_NONE, 0, COUCH_C_NORMAL));
-    ASSERT_TRUE(!Couch_WantsHop(0, COUCH_HELD_NONE, 0, COUCH_C_NORMAL));  /* no press */
-    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_FIGHT, 0, COUCH_C_NORMAL)); /* punches instead */
-    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_RUN, 0, COUCH_C_NORMAL));   /* Sporty jumps itself */
-    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_NONE, 1, COUCH_C_NORMAL));  /* Discreet hides */
-    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_HELD_NONE, 0, COUCH_C_SPORTIF)); /* already Sporty */
+static void test_hop(void) {
+    ASSERT_TRUE(Couch_WantsHop(1, COUCH_C_NORMAL));
+    ASSERT_TRUE(Couch_WantsHop(1, COUCH_C_AGRESSIF));
+    ASSERT_TRUE(Couch_WantsHop(1, COUCH_C_DISCRET));
+    ASSERT_TRUE(!Couch_WantsHop(0, COUCH_C_NORMAL));  /* no press */
+    ASSERT_TRUE(!Couch_WantsHop(1, COUCH_C_SPORTIF)); /* Sporty jumps itself */
+    ASSERT_TRUE(!Couch_WantsHop(1, 4));               /* not one of the four */
+}
+
+static void test_hop_settles(void) {
+    ASSERT_TRUE(!Couch_HopSettled(0, 1));                      /* just landed */
+    ASSERT_TRUE(!Couch_HopSettled(COUCH_HOP_SETTLE_MS, 0));    /* mid-loop */
+    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MS, 1));     /* loop comes round */
+    ASSERT_TRUE(Couch_HopSettled(COUCH_HOP_SETTLE_MAX_MS, 0)); /* the cap */
 }
 
 int main(void) {
@@ -68,7 +75,8 @@ int main(void) {
     RUN_TEST(test_target_behaviour);
     RUN_TEST(test_run_latch);
     RUN_TEST(test_only_the_everyday_four);
-    RUN_TEST(test_hop_from_normal);
+    RUN_TEST(test_hop);
+    RUN_TEST(test_hop_settles);
     TEST_SUMMARY();
     return test_failures != 0;
 }

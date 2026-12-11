@@ -67,4 +67,15 @@ extern void DoAnimBuggy(T_OBJET *ptrobj);
 //■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 extern void MoveBuggy(T_OBJET *ptrobj);
 
+//■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+// Test drive: the car where Twinsen stands, before the story gives it (console `drive`)
+#define TEST_DRIVE_OK 0
+#define TEST_DRIVE_HAS_CAR 1     // this game has met the story's car
+#define TEST_DRIVE_BUSY 2        // not on foot in one of the four behaviours
+#define TEST_DRIVE_ALREADY 3     // already driving
+#define TEST_DRIVE_NOT_DRIVING 4 // not in the car
+
+extern S32 EnterTestDrive(void);
+extern S32 LeaveTestDrive(void);
+
 //▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀

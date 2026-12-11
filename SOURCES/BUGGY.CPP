@@ -118,11 +118,21 @@ void TakeBuggy(void) {
 
     ObjectClear(&ptrobj->Obj);
 
-    // Blindage au cas où le Buggy aurait bougé (en étant poussé par ex)
-    ptb->X = ListObjet[NUM_BUGGY].Obj.X;
-    ptb->Y = ListObjet[NUM_BUGGY].Obj.Y;
-    ptb->Z = ListObjet[NUM_BUGGY].Obj.Z;
-    ///////////////////////////////////////////
+    if (NumBuggy) {
+        // Blindage au cas où le Buggy aurait bougé (en étant poussé par ex)
+        ptb->X = ListObjet[NUM_BUGGY].Obj.X;
+        ptb->Y = ListObjet[NUM_BUGGY].Obj.Y;
+        ptb->Z = ListObjet[NUM_BUGGY].Obj.Z;
+        ///////////////////////////////////////////
+    } else {
+        /* A test drive (EnterTestDrive): no car stands in the scene, the car
+           appears where Twinsen stands, facing his way. */
+        ptb->X = ptrobj->Obj.X;
+        ptb->Y = ptrobj->Obj.Y;
+        ptb->Z = ptrobj->Obj.Z;
+        ptb->Beta = ptrobj->Obj.Beta;
+        ptb->Speed = 0;
+    }
 
     ptrobj->Obj.X = ptb->X;
     ptrobj->Obj.Y = ptb->Y;
@@ -136,7 +146,9 @@ void TakeBuggy(void) {
     SetComportement(C_BUGGY);
 
     // Passe Buggy Scenarique en NoBody
-    InitBody(NO_BODY, NUM_BUGGY);
+    // (NUM_BUGGY is the hero himself while no car was ever met)
+    if (NumBuggy)
+        InitBody(NO_BODY, NUM_BUGGY);
 
     if (ptrobj->SampleAlways) {
         HQ_StopOneSample(ptrobj->SampleAlways);
@@ -204,6 +216,19 @@ void LeaveBuggy(U8 newcomportement) {
     SetComportement(newcomportement);
 
     //----- Restaure buggy scénarique
+
+    /* No car was ever met in this game: a test drive, and its car vanishes
+       with the ride. NUM_BUGGY would be the hero himself. ObjectClear above
+       zeroed his place, which the story's car would give back by setting him
+       down beside itself: he stands where the car stood. */
+    if (!NumBuggy) {
+        ptrobj->Obj.X = ptb->X;
+        ptrobj->Obj.Y = ptb->Y;
+        ptrobj->Obj.Z = ptb->Z;
+        ptrobj->Obj.Beta = ptb->Beta;
+        ClearRealAngle(ptrobj);
+        return;
+    }
 
     ptrobj = &ListObjet[NUM_BUGGY];
 
@@ -623,3 +648,50 @@ void DoAnimBuggy(T_OBJET *ptrobj) {
 }
 
 //▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+//■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+
+/* Test drive: Twinsen drives the car wherever he stands, before the story
+   gives it to him, so its controls can be tried anywhere. Only while this game
+   has met no car (NumBuggy is 0): the story's car keeps its place untouched,
+   and NUM_BUGGY, which would otherwise name an actor of this scene, is never
+   read. Getting out (action, the behaviour menu or LeaveTestDrive) leaves no
+   car behind. */
+S32 EnterTestDrive(void) {
+    T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
+
+    if (NumBuggy)
+        return TEST_DRIVE_HAS_CAR;
+
+    if (ptrobj->Move == MOVE_BUGGY_MANUAL)
+        return TEST_DRIVE_ALREADY;
+
+    if (ptrobj->Move != MOVE_MANUAL
+                                OR Comportement > C_DISCRET
+                                                      OR ptrobj->LifePoint <= 0 OR(ptrobj->WorkFlags & (FALLING | ANIM_MASTER_GRAVITY)))
+        return TEST_DRIVE_BUSY;
+
+    ptrobj->Move = MOVE_BUGGY_MANUAL;
+    TakeBuggy();
+    ptrobj->WorkFlags |= MANUAL_INTER_FRAME;
+
+    return TEST_DRIVE_OK;
+}
+
+//■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+
+S32 LeaveTestDrive(void) {
+    T_OBJET *ptrobj = &ListObjet[NUM_PERSO];
+
+    if (ptrobj->Move != MOVE_BUGGY_MANUAL)
+        return TEST_DRIVE_NOT_DRIVING;
+
+    if (NumBuggy)
+        return TEST_DRIVE_HAS_CAR;
+
+    ptrobj->Move = MOVE_MANUAL;
+    LeaveBuggy(C_NORMAL);
+    ClearRealAngle(ptrobj);
+
+    return TEST_DRIVE_OK;
+}

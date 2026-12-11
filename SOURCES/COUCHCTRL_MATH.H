@@ -12,10 +12,10 @@
 #define COUCH_C_DISCRET 3
 
 #define COUCH_HELD_NONE 0
-#define COUCH_HELD_RUN 1   /* the right trigger */
+#define COUCH_HELD_RUN 1   /* L3 */
 #define COUCH_HELD_FIGHT 2 /* the left trigger */
 
-/* Which trigger has the say: the one pressed last while both are down, the one
+/* Which of the two has the say: the one pressed last while both are down, the one
  * still down when one is let go, none when neither is. `prev` is the previous
  * frame's answer. */
 static inline S32 Couch_HeldMode(S32 run, S32 fight, S32 runWas, S32 fightWas, S32 prev) {
@@ -33,7 +33,7 @@ static inline S32 Couch_HeldMode(S32 run, S32 fight, S32 runWas, S32 fightWas, S
     return COUCH_HELD_NONE;
 }
 
-/* Running with pad_couch_run at 1 (toggle): a press of the right trigger
+/* Running with pad_couch_run at 1 (toggle): a click of L3
  * starts or stops it, and it stops by itself when he stops walking (the stick
  * back at centre) or when the left trigger is pressed to fight. Returns whether
  * he runs this frame; `latched` is the last frame's answer. */
@@ -54,11 +54,24 @@ static inline S32 Couch_TargetBehaviour(S32 held, S32 discreetHome) {
     return discreetHome ? COUCH_C_DISCRET : COUCH_C_NORMAL;
 }
 
-/* The behaviour button pressed in Normal, with no trigger held: a jump, as
- * Sporty's button does. Normal's own button only does what the action button
- * (A) does anyway, so nothing is lost. Discreet keeps its button for hiding. */
-static inline S32 Couch_WantsHop(S32 actionPressed, S32 held, S32 discreetHome, S32 comportement) {
-    return actionPressed && held == COUCH_HELD_NONE && !discreetHome && comportement == COUCH_C_NORMAL;
+/* The jump button (A) pressed outside Sporty: a jump through Sporty, which
+ * owns the jump. In Sporty the behaviour button jumps already, and the jump
+ * button only presses it. */
+static inline S32 Couch_WantsHop(S32 jumpPressed, S32 comportement) {
+    return jumpPressed && comportement >= COUCH_C_NORMAL && comportement <= COUCH_C_DISCRET &&
+           comportement != COUCH_C_SPORTIF;
+}
+
+/* After a hop lands, the hero stays in Sporty a moment and goes back when his
+ * looping animation comes round to its first frame, so the change of stance
+ * does not cut a landing short. A cap keeps a loop that never comes round from
+ * holding it for ever. Times in ms since the landing. */
+#define COUCH_HOP_SETTLE_MS 300
+#define COUCH_HOP_SETTLE_MAX_MS 1200
+static inline S32 Couch_HopSettled(S32 sinceLanding, S32 loopStart) {
+    if (sinceLanding >= COUCH_HOP_SETTLE_MAX_MS)
+        return 1;
+    return sinceLanding >= COUCH_HOP_SETTLE_MS && loopStart;
 }
 
 /* Couch controls only move between the four everyday behaviours; the suits,

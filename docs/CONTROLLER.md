@@ -58,26 +58,31 @@ steering is off, because the default pad walks on the triggers. The code is
 | Left trigger held | Aggressive: the behaviour button punches |
 | B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
 | Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise |
-| Behaviour button (X) in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
-| Right trigger | throw: the magic ball, or the weapon in hand |
-| RB | dodge roll (R3 still dodges too) |
+| A | jump, in all four: outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least 300 ms, at most 1.2 s) |
+| Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
+| RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
+| Right trigger | dodge roll (R3 still dodges too) |
 | LB | recentre the camera |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With L3's run and the left trigger both on, the one pressed last has the say.
-- The buttons in the table are taken from the bindings in play, so what they
-  are bound to does not fire as well. Menus still see them.
+- The triggers, L3, A, B and LB are taken from the bindings while Twinsen walks in one
+  of the four everyday behaviours, so what they are bound to does not fire as
+  well. Menus still see them. Anywhere else in play (the buggy, a suit, a
+  jetpack, the horn) every button is the bindings' again, so RT and LT drive
+  the buggy and RB shoots from it.
 - **Outside play** (menus, inventory, behaviour menu, holomap, dialogue) A
   confirms and B goes back on every screen. The original's buttons differ by
   screen: B confirms in the menus and uses the item in the inventory, A does
   nothing there, and only Start goes back. Start still goes back, and X still
   does what it did. In a conversation B does nothing, not even turn the page;
   only Start skips.
-- The jump from Normal switches to Sporty for the jump alone, standing, and back
-  to Normal once he lands, so it is a standing jump; a running jump still wants
-  L3.
+- A's jump outside Sporty switches to Sporty for the jump alone, standing, so it
+  is a standing jump; a running jump wants L3 first. Talking and searching are
+  X in Normal: in Sporty, Aggressive and Discreet, X does their own move, and
+  A jumps.
 - A change waits for a jump, a punch or a fall to finish, because a new
   behaviour starts standing. The behaviour icon shows only when the toggle
   changes it.

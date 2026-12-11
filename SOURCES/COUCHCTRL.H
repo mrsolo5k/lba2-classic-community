@@ -17,12 +17,13 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * - B is the behaviour key: it switches Discreet on and off, and it stays on;
  * - letting go of L3 or the left trigger goes back to the home mode, Discreet
  *   when it is on and Normal otherwise;
- * - in Normal, the behaviour button jumps as Sporty's does: Normal's own
- *   move is the action button's (A) anyway;
+ * - A jumps in all four, through Sporty for the jump alone, and the behaviour
+ *   button (X) does each behaviour's own move: search and talk in Normal,
+ *   jump in Sporty, punch in Aggressive, hide in Discreet;
  * - RB throws the magic ball (or the weapon in hand), as it does in the buggy
  *   and every other mode; the right trigger dodges; LB recentres the camera.
  *
- * The triggers, L3, B and LB are taken from the bindings while the hero walks in one of
+ * The triggers, L3, A, B and LB are taken from the bindings while the hero walks in one of
  * the four, so whatever they were bound to does not fire too; the menus still
  * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
  * the horn) they are the bindings' again: RT and LT drive the buggy.
@@ -65,7 +66,7 @@ extern void Couch_MenuInput(U32 *input, S32 inDialogue);
    fills it from the game's state and sets the behaviour it names, so this
    module needs none of the game's globals. */
 typedef struct {
-    U32 input;        /* Input */
+    U32 input;        /* in/out: Input. A jump adds the behaviour button */
     S32 comportement; /* Comportement */
     S32 canChange;    /* the F5-F8 keys' conditions: CF_COMPORTEMENT, a body,
                          not skating, MOVE_MANUAL */
@@ -76,6 +77,8 @@ typedef struct {
     S32 canHop;       /* not pushing, not on a ladder */
     S32 onFoot;       /* Move is MOVE_MANUAL: not in the buggy, the wagon or a
                          scripted move */
+    S32 timeMs;       /* TimerRefHR */
+    S32 loopStart;    /* his looping animation is at its loop's first frame */
     S32 setBehaviour; /* out: the behaviour to set this frame, or -1 */
     S32 showIcon;     /* out: show its icon, the toggle changed it */
 } T_COUCH;

@@ -58,7 +58,8 @@ steering is off, because the default pad walks on the triggers. The code is
 | Left trigger held | Aggressive: the behaviour button punches |
 | B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
 | Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise |
-| Behaviour button (X) in Normal | a jump, as in Sporty. Normal's own move is the action button's (A) anyway; Discreet keeps its button for hiding |
+| A | jump, in all four: outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least 300 ms, at most 1.2 s) |
+| Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll (R3 still dodges too) |
 | LB | recentre the camera |
@@ -67,7 +68,7 @@ steering is off, because the default pad walks on the triggers. The code is
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With L3's run and the left trigger both on, the one pressed last has the say.
-- The triggers, L3, B and LB are taken from the bindings while Twinsen walks in one
+- The triggers, L3, A, B and LB are taken from the bindings while Twinsen walks in one
   of the four everyday behaviours, so what they are bound to does not fire as
   well. Menus still see them. Anywhere else in play (the buggy, a suit, a
   jetpack, the horn) every button is the bindings' again, so RT and LT drive
@@ -78,9 +79,10 @@ steering is off, because the default pad walks on the triggers. The code is
   nothing there, and only Start goes back. Start still goes back, and X still
   does what it did. In a conversation B does nothing, not even turn the page;
   only Start skips.
-- The jump from Normal switches to Sporty for the jump alone, standing, and back
-  to Normal once he lands, so it is a standing jump; a running jump still wants
-  L3.
+- A's jump outside Sporty switches to Sporty for the jump alone, standing, so it
+  is a standing jump; a running jump wants L3 first. Talking and searching are
+  X in Normal: in Sporty, Aggressive and Discreet, X does their own move, and
+  A jumps.
 - A change waits for a jump, a punch or a fall to finish, because a new
   behaviour starts standing. The behaviour icon shows only when the toggle
   changes it.

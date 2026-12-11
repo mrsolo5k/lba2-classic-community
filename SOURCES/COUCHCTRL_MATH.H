@@ -54,11 +54,24 @@ static inline S32 Couch_TargetBehaviour(S32 held, S32 discreetHome) {
     return discreetHome ? COUCH_C_DISCRET : COUCH_C_NORMAL;
 }
 
-/* The behaviour button pressed in Normal, with no trigger held: a jump, as
- * Sporty's button does. Normal's own button only does what the action button
- * (A) does anyway, so nothing is lost. Discreet keeps its button for hiding. */
-static inline S32 Couch_WantsHop(S32 actionPressed, S32 held, S32 discreetHome, S32 comportement) {
-    return actionPressed && held == COUCH_HELD_NONE && !discreetHome && comportement == COUCH_C_NORMAL;
+/* The jump button (A) pressed outside Sporty: a jump through Sporty, which
+ * owns the jump. In Sporty the behaviour button jumps already, and the jump
+ * button only presses it. */
+static inline S32 Couch_WantsHop(S32 jumpPressed, S32 comportement) {
+    return jumpPressed && comportement >= COUCH_C_NORMAL && comportement <= COUCH_C_DISCRET &&
+           comportement != COUCH_C_SPORTIF;
+}
+
+/* After a hop lands, the hero stays in Sporty a moment and goes back when his
+ * looping animation comes round to its first frame, so the change of stance
+ * does not cut a landing short. A cap keeps a loop that never comes round from
+ * holding it for ever. Times in ms since the landing. */
+#define COUCH_HOP_SETTLE_MS 300
+#define COUCH_HOP_SETTLE_MAX_MS 1200
+static inline S32 Couch_HopSettled(S32 sinceLanding, S32 loopStart) {
+    if (sinceLanding >= COUCH_HOP_SETTLE_MAX_MS)
+        return 1;
+    return sinceLanding >= COUCH_HOP_SETTLE_MS && loopStart;
 }
 
 /* Couch controls only move between the four everyday behaviours; the suits,

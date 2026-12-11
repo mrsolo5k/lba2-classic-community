@@ -25,8 +25,10 @@ static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
 static S32 s_runEffWas = 0;   /* running, as the last update decided */
 static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
-static S32 s_actionWas = 0;   /* the behaviour button, as the last update saw it */
-static S32 s_hop = 0;         /* a jump from Normal: 2 = started this frame, 1 = in the air */
+static S32 s_hop = 0;         /* a jump through Sporty: 2 = started this frame, 1 = in the air, 3 = landed */
+static S32 s_landedAt = 0;    /* when it landed (TimerRefHR) */
+static S32 s_jump = 0;        /* A, this poll */
+static S32 s_jumpWas = 0;     /* and as the last update saw it */
 static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
 
 static const T_SETTING CouchSettings[] = {
@@ -61,15 +63,18 @@ void Couch_TakeTriggers(void) {
     if (!CouchActive()) {
         s_fight = 0;
         s_run = 0;
+        s_jump = 0;
         return;
     }
 
     /* The couch layout, taken out of the bindings so nothing fires twice:
-       LT fights, L3 runs, RT dodges, B is the behaviour key (the Discreet
-       toggle) and LB recentres the camera. RB throws, as its binding does
+       LT fights, L3 runs, RT dodges, A jumps, B is the behaviour key (the
+       Discreet toggle) and LB recentres the camera. X keeps its binding, each
+       behaviour's own move. RB throws, as its binding does
        here and in every other mode. */
     Joystick_TakeTriggers(&s_fight, &dodgeDown);
     s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
+    s_jump = Joystick_TakeKey(K_GAMEPAD_A);
     if (dodgeDown)
         s_padInput |= I_ESQUIVE;
     if (Joystick_TakeKey(K_GAMEPAD_B))
@@ -126,7 +131,7 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
 }
 
 S32 Couch_Update(T_COUCH *c) {
-    S32 held, toggled, target, run, actionPressed;
+    S32 held, toggled, target, run, jumpPressed;
 
     c->setBehaviour = -1;
     c->showIcon = 0;
@@ -167,8 +172,8 @@ S32 Couch_Update(T_COUCH *c) {
     s_toggleWas = (c->input & I_COMPORTEMENT) ? 1 : 0;
     s_runWas = s_run;
     s_fightWas = s_fight;
-    actionPressed = (c->input & I_ACTION_M) && !s_actionWas;
-    s_actionWas = (c->input & I_ACTION_M) ? 1 : 0;
+    jumpPressed = s_jump && !s_jumpWas;
+    s_jumpWas = s_jump;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
        behaviour key keeps its menu, which is how the player leaves them. */
@@ -193,21 +198,31 @@ S32 Couch_Update(T_COUCH *c) {
         s_hop = 0;
     }
 
-    /* A jump from Normal goes through Sporty for the jump alone: it is set now,
-       standing, so the button still held this frame jumps in OBJECT.CPP, and
-       Normal comes back once he has landed. */
+    /* A jump outside Sporty goes through Sporty for the jump alone: it is set
+       now, standing, and the behaviour button pressed for him this frame jumps
+       in OBJECT.CPP. The home behaviour comes back once he has landed and
+       stood a moment (Couch_HopSettled). */
     if (s_hop == 2) {
         s_hop = 1;
     } else if (s_hop == 1 && !c->jumping) {
+        s_hop = 3;
+        s_landedAt = c->timeMs;
+    } else if (s_hop == 3 && Couch_HopSettled(c->timeMs - s_landedAt, c->loopStart)) {
         s_hop = 0;
         if (s_pending < 0)
             s_pending = target;
     }
 
-    if (actionPressed && s_pending < 0 && !s_hop && Couch_WantsHop(1, held, s_discreet, c->comportement) &&
-        c->settled && c->canHop) {
-        c->setBehaviour = COUCH_C_SPORTIF;
-        s_hop = 2;
+    if (jumpPressed && s_pending < 0 && c->settled && c->canHop) {
+        if (Couch_WantsHop(1, c->comportement)) {
+            c->setBehaviour = COUCH_C_SPORTIF;
+            c->input |= I_ACTION_M;
+            s_hop = 2;
+        } else if (c->comportement == COUCH_C_SPORTIF) {
+            c->input |= I_ACTION_M;
+            if (s_hop)
+                s_hop = 2;
+        }
     } else if (s_pending >= 0 && c->settled) {
         /* SetComportement starts the new behaviour standing, so it waits for a
            jump, a punch or a fall to finish rather than cut it short. */

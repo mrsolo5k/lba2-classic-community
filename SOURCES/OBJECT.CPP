@@ -5092,6 +5092,14 @@ void DoDir(U8 numobj) {
                 AND !(ptrobj->WorkFlags & ANIM_MASTER_GRAVITY)) {
             ActionNormal = 2; // Action Buggy pour en descendre
             InitWaitNoInput(I_ACTION);
+
+            /* A test drive's car has no script of its own to let Twinsen
+               out on the action key: get out here. */
+            if (!NumBuggy) {
+                ActionNormal = FALSE;
+                LeaveTestDrive();
+                break;
+            }
         } else {
             if ((Input & I_ACTION_ALWAYS)
                     AND !(ptrobj->WorkFlags & ANIM_MASTER_GRAVITY)

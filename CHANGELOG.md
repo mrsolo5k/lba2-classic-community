@@ -108,6 +108,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Developer tools
 
+- `drive` in the console puts Twinsen in the car where he stands, before
+  the story gives it to him, to try the car's controls anywhere, Citadel
+  Island included. The action key, the behaviour menu or `drive off` gets him
+  out, and the car goes with him. It is refused once the game has reached the
+  story's car.
+
 - The console runs scripts. `exec <file>` runs a file of console commands
   from the user folder, and `wait <ticks>` inside one runs the rest later.
   An `autoexec.cfg` there runs at startup, as Quake's does; the settings it

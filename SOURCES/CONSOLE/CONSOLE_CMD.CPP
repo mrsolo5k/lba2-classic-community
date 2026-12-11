@@ -2217,6 +2217,53 @@ static void cmd_flags(int argc, const char *argv[]) {
         Console_Print("  (no named flag is set; `flags all` lists the zeros too)");
 }
 
+/* drive [on|off]: a test drive. Twinsen gets into the car where he stands, before the story gives
+   it to him, to try its controls anywhere (EnterTestDrive in BUGGY.CPP). Bare `drive` toggles.
+   The action key, the behaviour menu or `drive off` gets him out, and the car goes with him. */
+static void cmd_drive(int argc, const char *argv[]) {
+    const char *why = console_avail_in_game_scene();
+    if (why) {
+        Console_Print("%s", why);
+        return;
+    }
+
+    S32 driving = (ListObjet[NUM_PERSO].Move == MOVE_BUGGY_MANUAL);
+    S32 want = !driving;
+    if (argc >= 2) {
+        if (!strcasecmp(argv[1], "on") || !strcmp(argv[1], "1"))
+            want = 1;
+        else if (!strcasecmp(argv[1], "off") || !strcmp(argv[1], "0"))
+            want = 0;
+        else {
+            Console_Print("Usage: drive [on|off]");
+            return;
+        }
+    }
+
+    S32 r = want ? EnterTestDrive() : LeaveTestDrive();
+    switch (r) {
+    case TEST_DRIVE_OK:
+        if (want) {
+            Console_Close();
+            Console_Print("drive: in the car. Action key, the behaviour menu or `drive off` to get out.");
+        } else
+            Console_Print("drive: out of the car");
+        break;
+    case TEST_DRIVE_HAS_CAR:
+        Console_Print("drive: this game has reached the story's car; drive that one");
+        break;
+    case TEST_DRIVE_BUSY:
+        Console_Print("drive: Twinsen must be on his feet in Normal, Sporty, Aggressive or Discreet");
+        break;
+    case TEST_DRIVE_ALREADY:
+        Console_Print("drive: already in the car");
+        break;
+    default:
+        Console_Print("drive: not in the car");
+        break;
+    }
+}
+
 /* behaviour [n] | comportement [n]: read or set the hero behaviour (0=Normal 1=Sportif 2=Aggressive
    3=Discreet 4=Protopack ...). Routes through SetComportement so the weapon/body side-effects match a
    real in-game switch. Lets a headless test reach the melee (Aggressive), jump (Sportif) and hide
@@ -2943,6 +2990,10 @@ void Console_RegisterAll(void) {
                               "teleport <x> <y> <z> [beta] | teleport actor <n>",
                               "Sets the hero's coords directly; next frame re-runs zones/collision. "
                               "'actor <n>' jumps onto actor n. Within-cube only.");
+    Console_RegisterCommandEx("drive", cmd_drive, "Test drive: get in or out of the car wherever you are",
+                              "drive [on|off]",
+                              "Before the story gives Twinsen the car. Action key or the behaviour menu gets out; "
+                              "the car goes with him.");
     Console_RegisterCommandEx("behaviour", cmd_behaviour, "Read/set hero behaviour (comportement)",
                               "behaviour [0..13]", "0=Normal 1=Sportif 2=Aggressive 3=Discreet 4=Protopack. Routes through SetComportement.");
     Console_RegisterCommandEx("weapon", cmd_weapon, "Read/set hero active weapon",

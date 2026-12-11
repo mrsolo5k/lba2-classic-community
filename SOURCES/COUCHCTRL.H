@@ -92,12 +92,6 @@ typedef struct {
    show. */
 extern void Couch_Update(T_COUCH *c);
 
-/* After the behaviour menu closes, with what was picked: Normal or Discreet
-   becomes the home behaviour (Discreet's toggle follows it), and Sporty or
-   Aggressive, which the triggers hold, give way to it. Returns the behaviour
-   to set, or -1 to leave the pick (a suit, the protopack, the horn ...). */
-extern S32 Couch_MenuPicked(S32 comportement);
-
 /* The cfg key, the console cvar and the table, for the surfaces that serve
    every setting (CONFIG_FILE.CPP, CONSOLE_CMD.CPP). */
 extern void Couch_ReadConfig(void);

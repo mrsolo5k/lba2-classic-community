@@ -254,6 +254,20 @@ void Couch_Update(T_COUCH *c) {
     s_held = held;
 }
 
+S32 Couch_MenuPicked(S32 comportement) {
+    if (!CouchSettingOn() || !Couch_IsEveryday(comportement))
+        return -1;
+    if (comportement == COUCH_C_DISCRET)
+        s_discreet = 1;
+    else if (comportement == COUCH_C_NORMAL)
+        s_discreet = 0;
+    /* A pick of Sporty or Aggressive would stand until the next trigger
+       press: the triggers hold those two, so the home behaviour comes back. */
+    s_pending = -1;
+    s_hop = 0;
+    return Couch_TargetBehaviour(COUCH_HELD_NONE, s_discreet);
+}
+
 void Couch_ReadConfig(void) {
     Settings_ReadConfig(CouchSettings, COUCH_SETTING_COUNT);
 }

@@ -1363,6 +1363,14 @@ restartloop:
                                 AND((ptrobj->Move == MOVE_MANUAL)
                                         OR(ptrobj->Move == MOVE_BUGGY_MANUAL))) {
                     MenuComportement(FALSE);
+                    if (CouchControls) {
+                        S32 home = Couch_MenuPicked(Comportement);
+                        if (home >= 0 AND home != Comportement) {
+                            SaveTimer();
+                            SetComportement((U8)home);
+                            RestoreTimer();
+                        }
+                    }
                 }
             }
 

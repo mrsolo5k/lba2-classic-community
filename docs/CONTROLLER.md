@@ -62,7 +62,7 @@ steering is off, because the default pad walks on the triggers. The code is
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll |
-| LB | the behaviour key, as bound: opens the behaviour menu, where health, magic and money show (Ctrl on the keyboard too) |
+| LB | the behaviour key, as bound: opens the behaviour menu, where health, magic and money show (Ctrl on the keyboard too). A pick of Normal or Discreet there sets the home behaviour and the B toggle with it; Sporty or Aggressive give way to the home behaviour, since the triggers hold those; a suit, the protopack or the horn stand |
 | R3 | recentre the camera |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by

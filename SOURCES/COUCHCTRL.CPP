@@ -58,7 +58,8 @@ static S32 CouchSettingOn(void) {
 
 /* The layout's buttons in play. Only on foot in the everyday four: the buggy
    drives on the triggers (RT ahead, LT back), and a suit, a jetpack or the
-   horn keep every button they have without the setting. */
+   horn keep the buttons they have without the setting, but for LB and R3
+   (Couch_TakeTriggers). */
 static S32 CouchActive(void) {
     return CouchSettingOn() && s_onFoot;
 }
@@ -71,6 +72,15 @@ void Couch_TakeTriggers(void) {
         s_fight = 0;
         s_run = 0;
         s_jump = 0;
+        /* Off foot every button is the bindings' but two, which stay where
+           they are on foot so they never move: LB recentres the camera and
+           R3 opens the behaviour menu. */
+        if (CouchSettingOn()) {
+            if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
+                s_padInput |= I_RETURN;
+            if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
+                s_padInput |= I_COMPORTEMENT;
+        }
         return;
     }
 

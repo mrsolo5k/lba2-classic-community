@@ -63,7 +63,7 @@ steering is off, because the default pad walks on the triggers. The code is
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll |
 | LB | recentre the camera |
-| R3 | the behaviour key: opens the behaviour menu, where health, magic and money show. LB does in the other modes, as bound; Ctrl on the keyboard everywhere |
+| R3 | the behaviour key: opens the behaviour menu, where health, magic and money show, in every mode (Ctrl on the keyboard too) |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
@@ -73,7 +73,8 @@ steering is off, because the default pad walks on the triggers. The code is
   of the four everyday behaviours, so what they are bound to does not fire as
   well. Menus still see them. Anywhere else in play (the buggy, a suit, a
   jetpack, the horn) every button is the bindings' again, so RT and LT drive
-  the buggy and RB shoots from it.
+  the buggy and RB shoots from it; only LB (recentre) and R3 (behaviour menu)
+  stay as on foot, so they never move. L3 dodges there.
 - **Outside play** (menus, inventory, behaviour menu, holomap, dialogue) A
   confirms and B goes back on every screen. The original's buttons differ by
   screen: B confirms in the menus and uses the item in the inventory, A does

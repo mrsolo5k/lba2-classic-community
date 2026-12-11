@@ -15,8 +15,8 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *   walking; with pad_couch_run at 0 it lasts while L3 is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;
  * - B switches Discreet on and off, and it stays on; R3 opens the behaviour
- *   menu, which shows health, magic and money (LB does in the other modes,
- *   and the keyboard's behaviour key still does everywhere);
+ *   menu, which shows health, magic and money, in every mode (the keyboard's
+ *   behaviour key still does too);
  * - letting go of L3 or the left trigger goes back to the home mode, Discreet
  *   when it is on and Normal otherwise;
  * - A jumps in all four, through Sporty for the jump alone, and the behaviour
@@ -28,7 +28,8 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * The triggers, L3, A, B, LB and R3 are taken from the bindings while the hero walks in one of
  * the four, so whatever they were bound to does not fire too; the menus still
  * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
- * the horn) they are the bindings' again: RT and LT drive the buggy.
+ * the horn) they are the bindings' again: RT and LT drive the buggy. Only LB
+ * (the camera) and R3 (the behaviour menu) stay as on foot in every mode.
  * The mode icon shows only when Discreet is switched, not on every press.
  *
  * A change is made only when the triggers or the toggle change, so a

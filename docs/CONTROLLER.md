@@ -58,7 +58,7 @@ steering is off, because the default pad walks on the triggers. The code is
 | Left trigger held | Aggressive: the behaviour button punches |
 | B | switches Discreet on and off; it stays on |
 | Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise. Out of a run, a jump or a fight it comes back after `pad_couch_settle` ms (800) on his stance loop's first frame, so it does not pop in; pushing the stick again from centre in that pause brings it back at once |
-| A | jump, in all four (a jump from Discreet switches Discreet off): outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
+| A | jump, in all four (a jump from Discreet switches Discreet off). Moving, at once; standing, A must be held `pad_couch_jump_hold` ms (500) first, so a tap does not jump. Outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll |
@@ -199,6 +199,7 @@ completes names.
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
 | `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
 | `pad_couch` / `pad_couch_run` | couch controls on/off / run toggles (1) or holds (0) (see [Couch controls](#couch-controls)) |
+| `pad_couch_jump_hold` | ms A must be held to jump standing still (0-2000, 500) |
 | `pad_couch_settle` | ms after a jump lands, a run ends or a fight is let go before Normal or Discreet comes back (0-3000, 800) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |

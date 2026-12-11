@@ -52,6 +52,9 @@ extern S32 CouchRunToggle;
 /* pad_couch_settle: ms the hero stays in his stance after a jump lands, a run
    ends or a fight is let go, before the home behaviour comes back on his stance loop's first frame. */
 extern S32 CouchHopSettle;
+/* pad_couch_jump_hold: ms A must be held to jump standing still; moving, it
+   jumps at once. */
+extern S32 CouchJumpHold;
 
 /* The poll's hook, between the pad's poll and the bindings' fold: with the
    setting on, takes the triggers out of the bindings and keeps them here. */

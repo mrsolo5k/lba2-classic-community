@@ -13,6 +13,7 @@
 S32 CouchControls = 0;
 S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
 S32 CouchHopSettle = COUCH_HOP_SETTLE_DEFAULT;
+S32 CouchJumpHold = COUCH_JUMP_HOLD_DEFAULT;
 
 static S32 s_fight = 0;    /* left trigger, this poll */
 static U32 s_padInput = 0; /* the Input bits the couch layout gives other buttons */
@@ -32,6 +33,8 @@ static S32 s_pendingAt = 0;   /* when the pending behaviour was asked for (Timer
 static S32 s_movingWas = 0;   /* the left stick out of its deadzone, as the last update saw it */
 static S32 s_jump = 0;        /* A, this poll */
 static S32 s_jumpWas = 0;     /* and as the last update saw it */
+static S32 s_jumpAt = 0;      /* when A went down (TimerRefHR) */
+static S32 s_jumpFired = 0;   /* this press of A has jumped */
 static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
 
 static const T_SETTING CouchSettings[] = {
@@ -46,6 +49,10 @@ static const T_SETTING CouchSettings[] = {
     {"GamepadCouchSettle", NULL, "pad_couch_settle", &CouchHopSettle, SETTING_CLAMP, COUCH_HOP_SETTLE_DEFAULT,
      COUCH_HOP_SETTLE_MIN, COUCH_HOP_SETTLE_MAX, NULL, NULL, NULL, NULL,
      "Couch controls: ms the hero stays in his stance after a jump lands, a run ends or a fight is let go, before the home behaviour comes back",
+     SETTING_RECORDED, SETTING_BEFORE_NONE},
+    {"GamepadCouchJumpHold", NULL, "pad_couch_jump_hold", &CouchJumpHold, SETTING_CLAMP, COUCH_JUMP_HOLD_DEFAULT,
+     COUCH_JUMP_HOLD_MIN, COUCH_JUMP_HOLD_MAX, NULL, NULL, NULL, NULL,
+     "Couch controls: ms A must be held to jump standing still, so a tap does not jump (moving, it jumps at once)",
      SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
@@ -195,8 +202,14 @@ void Couch_Update(T_COUCH *c) {
     s_toggleWas = s_toggle;
     s_runWas = s_run;
     s_fightWas = s_fight;
-    jumpPressed = s_jump && !s_jumpWas;
+    if (s_jump && !s_jumpWas) {
+        s_jumpAt = c->timeMs;
+        s_jumpFired = 0;
+    }
     s_jumpWas = s_jump;
+    jumpPressed = Couch_JumpNow(s_jump, s_jumpFired, moving, c->timeMs - s_jumpAt, CouchJumpHold);
+    if (jumpPressed)
+        s_jumpFired = 1;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
        buttons are the bindings' (CouchActive), and nothing is chosen here. */

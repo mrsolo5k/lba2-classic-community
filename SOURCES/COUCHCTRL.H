@@ -14,17 +14,18 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *   (X) jumps. By default a click starts it and it ends when he stops
  *   walking; with pad_couch_run at 0 it lasts while L3 is held;
  * - holding the left trigger is Aggressive: the behaviour button punches;
- * - B switches Discreet on and off, and it stays on; LB, the behaviour key,
- *   still opens the behaviour menu, which shows health, magic and money;
+ * - B switches Discreet on and off, and it stays on; R3 opens the behaviour
+ *   menu, which shows health, magic and money (LB does in the other modes,
+ *   and the keyboard's behaviour key still does everywhere);
  * - letting go of L3 or the left trigger goes back to the home mode, Discreet
  *   when it is on and Normal otherwise;
  * - A jumps in all four, through Sporty for the jump alone, and the behaviour
  *   button (X) does each behaviour's own move: search and talk in Normal,
  *   jump in Sporty, punch in Aggressive, hide in Discreet;
  * - RB throws the magic ball (or the weapon in hand), as it does in the buggy
- *   and every other mode; the right trigger dodges; R3 recentres the camera.
+ *   and every other mode; the right trigger dodges; LB recentres the camera.
  *
- * The triggers, L3, A, B and R3 are taken from the bindings while the hero walks in one of
+ * The triggers, L3, A, B, LB and R3 are taken from the bindings while the hero walks in one of
  * the four, so whatever they were bound to does not fire too; the menus still
  * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
  * the horn) they are the bindings' again: RT and LT drive the buggy.
@@ -55,7 +56,8 @@ extern S32 CouchHopSettle;
    setting on, takes the triggers out of the bindings and keeps them here. */
 extern void Couch_TakeTriggers(void);
 /* After the bindings' fold: adds the Input bits the couch layout gives the
-   buttons it took (RT dodges, R3 recentres the camera). */
+   buttons it took (RT dodges, LB recentres the camera, R3 opens the
+   behaviour menu). */
 extern void Couch_AddInput(U32 *input);
 /* Before the fold in every other poll: in a conversation (`inDialogue`) takes
    B out of the pad's keys, so it does nothing there. */
@@ -88,7 +90,7 @@ typedef struct {
 
 /* The main loop's hook, where it handles the behaviour keys. With the setting
    on, says the behaviour the triggers and the toggle ask for. The behaviour
-   key (LB, Ctrl) still opens the menu, the one place health, magic and money
+   key (R3, Ctrl) still opens the menu, the one place health, magic and money
    show. */
 extern void Couch_Update(T_COUCH *c);
 

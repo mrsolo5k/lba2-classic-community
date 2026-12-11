@@ -62,14 +62,14 @@ steering is off, because the default pad walks on the triggers. The code is
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
 | Right trigger | dodge roll |
-| LB | the behaviour key, as bound: opens the behaviour menu, where health, magic and money show (Ctrl on the keyboard too) |
-| R3 | recentre the camera |
+| LB | recentre the camera |
+| R3 | the behaviour key: opens the behaviour menu, where health, magic and money show. LB does in the other modes, as bound; Ctrl on the keyboard everywhere |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With L3's run and the left trigger both on, the one pressed last has the say.
-- The triggers, L3, A, B and R3 are taken from the bindings while Twinsen walks in one
+- The triggers, L3, A, B, LB and R3 are taken from the bindings while Twinsen walks in one
   of the four everyday behaviours, so what they are bound to does not fire as
   well. Menus still see them. Anywhere else in play (the buggy, a suit, a
   jetpack, the horn) every button is the bindings' again, so RT and LT drive

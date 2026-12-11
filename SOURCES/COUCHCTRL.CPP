@@ -75,18 +75,20 @@ void Couch_TakeTriggers(void) {
     }
 
     /* The couch layout, taken out of the bindings so nothing fires twice:
-       LT fights, L3 runs, RT dodges, A jumps, B toggles Discreet and R3
-       recentres the camera. X keeps its binding, each behaviour's own move;
-       RB throws and LB opens the behaviour menu (health, magic, money), as
-       their bindings do here and in every other mode. */
+       LT fights, L3 runs, RT dodges, A jumps, B toggles Discreet, LB
+       recentres the camera and R3 opens the behaviour menu (health, magic,
+       money). X keeps its binding, each behaviour's own move; RB throws, as
+       its binding does here and in every other mode. */
     Joystick_TakeTriggers(&s_fight, &dodgeDown);
     s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
     s_jump = Joystick_TakeKey(K_GAMEPAD_A);
     if (dodgeDown)
         s_padInput |= I_ESQUIVE;
     s_toggle = Joystick_TakeKey(K_GAMEPAD_B);
-    if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
+    if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
         s_padInput |= I_RETURN;
+    if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
+        s_padInput |= I_COMPORTEMENT;
 }
 
 void Couch_AddInput(U32 *input) {

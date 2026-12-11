@@ -46,6 +46,9 @@ extern S32 CouchControls;
 /* pad_couch_run: 1 = an L3 click runs until he stops walking (the
    stick back at centre) or the left trigger is pressed; 0 = runs while held. */
 extern S32 CouchRunToggle;
+/* pad_couch_settle: ms the hero stays in Sporty after a jump lands or a run
+   ends, before the home behaviour comes back on his stance loop's first frame. */
+extern S32 CouchHopSettle;
 
 /* The poll's hook, between the pad's poll and the bindings' fold: with the
    setting on, takes the triggers out of the bindings and keeps them here. */

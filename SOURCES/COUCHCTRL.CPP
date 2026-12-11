@@ -12,6 +12,7 @@
 
 S32 CouchControls = 0;
 S32 CouchRunToggle = COUCH_RUN_TOGGLE_DEFAULT;
+S32 CouchHopSettle = COUCH_HOP_SETTLE_DEFAULT;
 
 static S32 s_fight = 0;    /* left trigger, this poll */
 static U32 s_padInput = 0; /* the Input bits the couch layout gives other buttons */
@@ -25,8 +26,8 @@ static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
 static S32 s_runEffWas = 0;   /* running, as the last update decided */
 static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
-static S32 s_hop = 0;         /* a jump through Sporty: 2 = started this frame, 1 = in the air, 3 = landed */
-static S32 s_landedAt = 0;    /* when it landed (TimerRefHR) */
+static S32 s_hop = 0;         /* a jump through Sporty: 2 = started this frame, 1 = in the air */
+static S32 s_pendingAt = 0;   /* when the pending behaviour was asked for (TimerRefHR) */
 static S32 s_jump = 0;        /* A, this poll */
 static S32 s_jumpWas = 0;     /* and as the last update saw it */
 static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
@@ -39,6 +40,10 @@ static const T_SETTING CouchSettings[] = {
     {"GamepadCouchRunToggle", NULL, "pad_couch_run", &CouchRunToggle, SETTING_TRUTHY, COUCH_RUN_TOGGLE_DEFAULT, 0, 1,
      NULL, NULL, NULL, NULL,
      "Couch controls: 1 = an L3 click runs until the hero stops, 0 = run while L3 is held",
+     SETTING_RECORDED, SETTING_BEFORE_NONE},
+    {"GamepadCouchSettle", NULL, "pad_couch_settle", &CouchHopSettle, SETTING_CLAMP, COUCH_HOP_SETTLE_DEFAULT,
+     COUCH_HOP_SETTLE_MIN, COUCH_HOP_SETTLE_MAX, NULL, NULL, NULL, NULL,
+     "Couch controls: ms the hero stays in Sporty after a jump lands or a run ends, before the home behaviour comes back",
      SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
@@ -195,37 +200,40 @@ S32 Couch_Update(T_COUCH *c) {
     if (held != s_held || toggled) {
         s_pending = target;
         s_pendingIcon = toggled ? 1 : 0;
+        s_pendingAt = c->timeMs;
         s_hop = 0;
     }
 
     /* A jump outside Sporty goes through Sporty for the jump alone: it is set
        now, standing, and the behaviour button pressed for him this frame jumps
-       in OBJECT.CPP. The home behaviour comes back once he has landed and
-       stood a moment (Couch_HopSettled). */
+       in OBJECT.CPP. The home behaviour is asked for once he has landed. */
     if (s_hop == 2) {
         s_hop = 1;
     } else if (s_hop == 1 && !c->jumping) {
-        s_hop = 3;
-        s_landedAt = c->timeMs;
-    } else if (s_hop == 3 && Couch_HopSettled(c->timeMs - s_landedAt, c->loopStart)) {
         s_hop = 0;
         if (s_pending < 0)
             s_pending = target;
+        s_pendingAt = c->timeMs; /* the settle counts from the landing */
     }
 
-    if (jumpPressed && s_pending < 0 && c->settled && c->canHop) {
-        if (Couch_WantsHop(1, c->comportement)) {
-            c->setBehaviour = COUCH_C_SPORTIF;
-            c->input |= I_ACTION_M;
+    if (jumpPressed && c->settled && c->canHop && c->comportement == COUCH_C_SPORTIF) {
+        /* Sporty, running or settling after a run or a jump: the jump is his
+           own, and the settle starts again once he lands. */
+        c->input |= I_ACTION_M;
+        if (s_pending >= 0)
             s_hop = 2;
-        } else if (c->comportement == COUCH_C_SPORTIF) {
-            c->input |= I_ACTION_M;
-            if (s_hop)
-                s_hop = 2;
-        }
-    } else if (s_pending >= 0 && c->settled) {
+    } else if (jumpPressed && s_pending < 0 && c->settled && c->canHop && Couch_WantsHop(1, c->comportement)) {
+        c->setBehaviour = COUCH_C_SPORTIF;
+        c->input |= I_ACTION_M;
+        s_hop = 2;
+    } else if (s_pending >= 0 && c->settled && !s_hop &&
+               (c->comportement != COUCH_C_SPORTIF || s_pending == COUCH_C_AGRESSIF ||
+                Couch_HopSettled(c->timeMs - s_pendingAt, c->loopStart, CouchHopSettle))) {
         /* SetComportement starts the new behaviour standing, so it waits for a
-           jump, a punch or a fall to finish rather than cut it short. */
+           jump, a punch or a fall to finish rather than cut it short. Out of
+           Sporty, after a run or a jump, it also waits pad_couch_settle ms and
+           his stance loop's first frame, so Normal does not pop in; a fight
+           press is at once. */
         if (s_pending != c->comportement) {
             c->setBehaviour = s_pending;
             c->showIcon = s_pendingIcon;

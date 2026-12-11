@@ -1343,6 +1343,7 @@ restartloop:
                                         AND !(ptrobj->WorkFlags & FALLING);
                     couch.jumping = Jumping & 1023;
                     couch.canHop = !Pushing AND !FlagClimbing;
+                    couch.onFoot = (ptrobj->Move == MOVE_MANUAL);
                     couchOwns = Couch_Update(&couch);
                     if (couch.setBehaviour >= 0) {
                         SaveTimer();

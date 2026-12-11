@@ -27,6 +27,7 @@ static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
 static S32 s_pendingIcon = 0; /* it came from the toggle: show the mode icon */
 static S32 s_actionWas = 0;   /* the behaviour button, as the last update saw it */
 static S32 s_hop = 0;         /* a jump from Normal: 2 = started this frame, 1 = in the air */
+static S32 s_onFoot = 1;      /* the hero walks in one of the everyday four, as the last update saw him */
 
 static const T_SETTING CouchSettings[] = {
     {"GamepadCouchControls", NULL, "pad_couch", &CouchControls, SETTING_TRUTHY, 0, 0, 1, NULL, NULL, NULL, NULL,
@@ -42,8 +43,15 @@ static const T_SETTING CouchSettings[] = {
 
 /* Without stick steering the default pad walks on the triggers, so taking them
    would leave it no way forward: the triggers stay the bindings' then. */
-static S32 CouchActive(void) {
+static S32 CouchSettingOn(void) {
     return CouchControls && StickSteer && JoystickIsPresent();
+}
+
+/* The layout's buttons in play. Only on foot in the everyday four: the buggy
+   and the wagon drive on the triggers (RT ahead, LT back), and a suit, a
+   jetpack or the horn keep every button they have without the setting. */
+static S32 CouchActive(void) {
+    return CouchSettingOn() && s_onFoot;
 }
 
 void Couch_TakeTriggers(void) {
@@ -76,7 +84,7 @@ void Couch_AddInput(U32 *input) {
 }
 
 void Couch_TakeMenuKeys(S32 inDialogue) {
-    if (!CouchActive() || !inDialogue)
+    if (!CouchSettingOn() || !inDialogue)
         return;
     /* In a conversation B does nothing at all, not even turn the page, so a
        stray press cannot hurry or skip what someone is saying. Only Start
@@ -88,7 +96,7 @@ void Couch_TakeMenuKeys(S32 inDialogue) {
 void Couch_MenuInput(U32 *input, S32 inDialogue) {
     S32 a, b;
 
-    if (!CouchActive())
+    if (!CouchSettingOn())
         return;
 
     /* Outside play the original's buttons differ from screen to screen: B
@@ -124,8 +132,19 @@ S32 Couch_Update(T_COUCH *c) {
     c->setBehaviour = -1;
     c->showIcon = 0;
 
-    if (!CouchActive())
+    /* Read before the next poll takes the buttons, so getting into the buggy
+       hands the triggers back from the next frame on. */
+    s_onFoot = c->onFoot && Couch_IsEveryday(c->comportement);
+
+    if (!CouchActive()) {
+        /* Back on foot, the layout starts afresh: nothing held, no run. */
+        s_held = COUCH_HELD_NONE;
+        s_runLatched = 0;
+        s_runEffWas = 0;
+        s_pending = -1;
+        s_hop = 0;
         return 0;
+    }
 
     if (CouchRunToggle) {
         S16 lx, ly;

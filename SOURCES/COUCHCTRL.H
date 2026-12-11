@@ -22,8 +22,10 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * - the right trigger throws the magic ball (or the weapon in hand), RB
  *   dodges and LB recentres the camera.
  *
- * Those six buttons are taken from the bindings while the setting is on, so
- * whatever they were bound to does not fire too; the menus still see them.
+ * Those six buttons are taken from the bindings while the hero walks in one of
+ * the four, so whatever they were bound to does not fire too; the menus still
+ * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
+ * the horn) they are the bindings' again: RT and LT drive the buggy.
  * The mode icon shows only when Discreet is switched, not on every press.
  *
  * A change is made only when the triggers or the toggle change, so a
@@ -72,6 +74,8 @@ typedef struct {
     S32 jumping;      /* Jumping & 1023: in a jump. Sporty's stride flag (1024)
                          is not one */
     S32 canHop;       /* not pushing, not on a ladder */
+    S32 onFoot;       /* Move is MOVE_MANUAL: not in the buggy, the wagon or a
+                         scripted move */
     S32 setBehaviour; /* out: the behaviour to set this frame, or -1 */
     S32 showIcon;     /* out: show its icon, the toggle changed it */
 } T_COUCH;

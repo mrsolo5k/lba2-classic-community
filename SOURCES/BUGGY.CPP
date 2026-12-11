@@ -659,9 +659,8 @@ S32 EnterTestDrive(void) {
         return TEST_DRIVE_ALREADY;
 
     if (ptrobj->Move != MOVE_MANUAL
-        OR Comportement > C_DISCRET
-            OR ptrobj->LifePoint <= 0
-                OR(ptrobj->WorkFlags & (FALLING | ANIM_MASTER_GRAVITY)))
+                                OR Comportement > C_DISCRET
+                                                      OR ptrobj->LifePoint <= 0 OR(ptrobj->WorkFlags & (FALLING | ANIM_MASTER_GRAVITY)))
         return TEST_DRIVE_BUSY;
 
     ptrobj->Move = MOVE_BUGGY_MANUAL;

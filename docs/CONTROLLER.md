@@ -56,19 +56,20 @@ steering is off, because the default pad walks on the triggers. The code is
 |-------|-----------|
 | Left stick click (L3) | Sporty: he runs, the behaviour button jumps. A click runs until he stops walking (Run: Toggle, the default); with Run: Hold, only while held |
 | Left trigger held | Aggressive: the behaviour button punches |
-| B | the behaviour key: switches Discreet on and off; it stays on. Outside the everyday behaviours it opens the behaviour menu |
+| B | switches Discreet on and off; it stays on |
 | Neither L3 nor the left trigger | the home behaviour: Discreet when it is on, Normal otherwise. Out of a run, a jump or a fight it comes back after `pad_couch_settle` ms (800) on his stance loop's first frame, so it does not pop in; pushing the stick again from centre in that pause brings it back at once |
 | A | jump, in all four (a jump from Discreet switches Discreet off): outside Sporty it goes through Sporty for the jump alone, and the home behaviour comes back once he has landed and his stance loop comes round (at least `pad_couch_settle` ms, 800 by default, and at most 0.9 s past that) |
 | Behaviour button (X) | each behaviour's own move, as in the original: search and talk in Normal, jump in Sporty, punch in Aggressive, hide in Discreet |
 | RB | throw: the magic ball, or the weapon in hand, as in the buggy and every other mode (its binding) |
-| Right trigger | dodge roll (R3 still dodges too) |
-| LB | recentre the camera |
+| Right trigger | dodge roll |
+| LB | the behaviour key, as bound: opens the behaviour menu, where health, magic and money show (Ctrl on the keyboard too) |
+| R3 | recentre the camera |
 
 - **Run: Toggle / Run: Hold** (cfg `GamepadCouchRunToggle`, cvar `pad_couch_run`, 1 by
   default): with Toggle, running ends when the stick returns to centre or the left trigger
   is pressed. The left trigger is always held, never toggled.
 - With L3's run and the left trigger both on, the one pressed last has the say.
-- The triggers, L3, A, B and LB are taken from the bindings while Twinsen walks in one
+- The triggers, L3, A, B and R3 are taken from the bindings while Twinsen walks in one
   of the four everyday behaviours, so what they are bound to does not fire as
   well. Menus still see them. Anywhere else in play (the buggy, a suit, a
   jetpack, the horn) every button is the bindings' again, so RT and LT drive

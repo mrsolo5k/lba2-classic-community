@@ -21,7 +21,8 @@ static S32 s_fightWas = 0; /* and as the last update saw them */
 static S32 s_runWas = 0;
 static S32 s_held = COUCH_HELD_NONE;
 static S32 s_discreet = 0;    /* the toggle: Discreet is the home mode */
-static S32 s_toggleWas = 0;   /* the toggle's key, as the last update saw it */
+static S32 s_toggle = 0;      /* B, the Discreet toggle, this poll */
+static S32 s_toggleWas = 0;   /* and as the last update saw it */
 static S32 s_runLatched = 0;  /* pad_couch_run 1: running until he stops */
 static S32 s_runEffWas = 0;   /* running, as the last update decided */
 static S32 s_pending = -1;    /* a behaviour asked for and not yet set */
@@ -74,18 +75,17 @@ void Couch_TakeTriggers(void) {
     }
 
     /* The couch layout, taken out of the bindings so nothing fires twice:
-       LT fights, L3 runs, RT dodges, A jumps, B is the behaviour key (the
-       Discreet toggle) and LB recentres the camera. X keeps its binding, each
-       behaviour's own move. RB throws, as its binding does
-       here and in every other mode. */
+       LT fights, L3 runs, RT dodges, A jumps, B toggles Discreet and R3
+       recentres the camera. X keeps its binding, each behaviour's own move;
+       RB throws and LB opens the behaviour menu (health, magic, money), as
+       their bindings do here and in every other mode. */
     Joystick_TakeTriggers(&s_fight, &dodgeDown);
     s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
     s_jump = Joystick_TakeKey(K_GAMEPAD_A);
     if (dodgeDown)
         s_padInput |= I_ESQUIVE;
-    if (Joystick_TakeKey(K_GAMEPAD_B))
-        s_padInput |= I_COMPORTEMENT;
-    if (Joystick_TakeKey(K_GAMEPAD_LSHOULDER))
+    s_toggle = Joystick_TakeKey(K_GAMEPAD_B);
+    if (Joystick_TakeKey(K_GAMEPAD_RSTICK_BTN))
         s_padInput |= I_RETURN;
 }
 
@@ -136,7 +136,7 @@ void Couch_MenuInput(U32 *input, S32 inDialogue) {
     }
 }
 
-S32 Couch_Update(T_COUCH *c) {
+void Couch_Update(T_COUCH *c) {
     S32 held, toggled, target, run, jumpPressed, moving, moved;
 
     c->setBehaviour = -1;
@@ -153,7 +153,7 @@ S32 Couch_Update(T_COUCH *c) {
         s_runEffWas = 0;
         s_pending = -1;
         s_hop = 0;
-        return 0;
+        return;
     }
 
     {
@@ -179,24 +179,24 @@ S32 Couch_Update(T_COUCH *c) {
 
     held = Couch_HeldMode(run, s_fight, s_runEffWas, s_fightWas, s_held);
     s_runEffWas = run;
-    toggled = (c->input & I_COMPORTEMENT) && !s_toggleWas;
-    s_toggleWas = (c->input & I_COMPORTEMENT) ? 1 : 0;
+    toggled = s_toggle && !s_toggleWas;
+    s_toggleWas = s_toggle;
     s_runWas = s_run;
     s_fightWas = s_fight;
     jumpPressed = s_jump && !s_jumpWas;
     s_jumpWas = s_jump;
 
     /* Outside the everyday four (a suit, a jetpack, the horn, the buggy) the
-       behaviour key keeps its menu, which is how the player leaves them. */
+       buttons are the bindings' (CouchActive), and nothing is chosen here. */
     if (!Couch_IsEveryday(c->comportement)) {
         s_held = held;
-        return 0;
+        return;
     }
 
     /* The conditions the original's direct behaviour keys (F5-F8) are held to. */
     if (!c->canChange) {
         s_held = held;
-        return 1;
+        return;
     }
 
     if (toggled)
@@ -252,7 +252,6 @@ S32 Couch_Update(T_COUCH *c) {
     }
 
     s_held = held;
-    return 1;
 }
 
 void Couch_ReadConfig(void) {

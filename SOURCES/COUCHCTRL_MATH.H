@@ -62,10 +62,18 @@ static inline S32 Couch_WantsHop(S32 jumpPressed, S32 comportement) {
            comportement != COUCH_C_SPORTIF;
 }
 
-/* After a jump lands or a run ends, the hero stays in Sporty for `settleMs` (pad_couch_settle)
+/* After a jump lands, a run ends or a fight is let go, the hero stays in his stance for `settleMs` (pad_couch_settle)
  * and goes back when his looping animation comes round to its first frame, so
  * the change of stance does not cut a landing short. A cap keeps a loop that
  * never comes round from holding it for ever. Times in ms since the landing. */
+/* Whether a change from `comportement` to `target` waits out the settle:
+ * back home (Normal or Discreet) from Sporty or Aggressive. Into Sporty or
+ * Aggressive it is at once. */
+static inline S32 Couch_Settles(S32 comportement, S32 target) {
+    return (comportement == COUCH_C_SPORTIF || comportement == COUCH_C_AGRESSIF) &&
+           (target == COUCH_C_NORMAL || target == COUCH_C_DISCRET);
+}
+
 #define COUCH_HOP_SETTLE_DEFAULT 800
 #define COUCH_HOP_SETTLE_MIN 0
 #define COUCH_HOP_SETTLE_MAX 3000

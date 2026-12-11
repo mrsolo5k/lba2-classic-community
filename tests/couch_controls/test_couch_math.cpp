@@ -70,6 +70,14 @@ static void test_hop_settles(void) {
     ASSERT_TRUE(Couch_HopSettled(0, 1, 0));                                /* 0: at once on the loop */
 }
 
+static void test_settles(void) {
+    ASSERT_TRUE(Couch_Settles(COUCH_C_SPORTIF, COUCH_C_NORMAL));
+    ASSERT_TRUE(Couch_Settles(COUCH_C_AGRESSIF, COUCH_C_DISCRET));
+    ASSERT_TRUE(!Couch_Settles(COUCH_C_NORMAL, COUCH_C_SPORTIF));   /* a run starts at once */
+    ASSERT_TRUE(!Couch_Settles(COUCH_C_SPORTIF, COUCH_C_AGRESSIF)); /* a fight starts at once */
+    ASSERT_TRUE(!Couch_Settles(COUCH_C_NORMAL, COUCH_C_DISCRET));   /* the toggle is at once */
+}
+
 int main(void) {
     RUN_TEST(test_behaviour_numbers_match_the_game);
     RUN_TEST(test_one_trigger);
@@ -79,6 +87,7 @@ int main(void) {
     RUN_TEST(test_only_the_everyday_four);
     RUN_TEST(test_hop);
     RUN_TEST(test_hop_settles);
+    RUN_TEST(test_settles);
     TEST_SUMMARY();
     return test_failures != 0;
 }

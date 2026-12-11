@@ -12,10 +12,10 @@
 #define COUCH_C_DISCRET 3
 
 #define COUCH_HELD_NONE 0
-#define COUCH_HELD_RUN 1   /* the right trigger */
+#define COUCH_HELD_RUN 1   /* L3 */
 #define COUCH_HELD_FIGHT 2 /* the left trigger */
 
-/* Which trigger has the say: the one pressed last while both are down, the one
+/* Which of the two has the say: the one pressed last while both are down, the one
  * still down when one is let go, none when neither is. `prev` is the previous
  * frame's answer. */
 static inline S32 Couch_HeldMode(S32 run, S32 fight, S32 runWas, S32 fightWas, S32 prev) {
@@ -33,7 +33,7 @@ static inline S32 Couch_HeldMode(S32 run, S32 fight, S32 runWas, S32 fightWas, S
     return COUCH_HELD_NONE;
 }
 
-/* Running with pad_couch_run at 1 (toggle): a press of the right trigger
+/* Running with pad_couch_run at 1 (toggle): a click of L3
  * starts or stops it, and it stops by itself when he stops walking (the stick
  * back at centre) or when the left trigger is pressed to fight. Returns whether
  * he runs this frame; `latched` is the last frame's answer. */

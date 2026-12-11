@@ -19,10 +19,10 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  *   when it is on and Normal otherwise;
  * - in Normal, the behaviour button jumps as Sporty's does: Normal's own
  *   move is the action button's (A) anyway;
- * - the right trigger throws the magic ball (or the weapon in hand), RB
- *   dodges and LB recentres the camera.
+ * - RB throws the magic ball (or the weapon in hand), as it does in the buggy
+ *   and every other mode; the right trigger dodges; LB recentres the camera.
  *
- * Those six buttons are taken from the bindings while the hero walks in one of
+ * The triggers, L3, B and LB are taken from the bindings while the hero walks in one of
  * the four, so whatever they were bound to does not fire too; the menus still
  * see them. Anywhere else in play (the buggy, the wagon, a suit, a jetpack,
  * the horn) they are the bindings' again: RT and LT drive the buggy.
@@ -42,7 +42,7 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
 
 /* pad_couch: 1 picks the behaviour from the triggers and the toggle. */
 extern S32 CouchControls;
-/* pad_couch_run: 1 = a right-trigger press runs until he stops walking (the
+/* pad_couch_run: 1 = an L3 click runs until he stops walking (the
    stick back at centre) or the left trigger is pressed; 0 = runs while held. */
 extern S32 CouchRunToggle;
 
@@ -50,8 +50,8 @@ extern S32 CouchRunToggle;
    setting on, takes the triggers out of the bindings and keeps them here. */
 extern void Couch_TakeTriggers(void);
 /* After the bindings' fold: adds the Input bits the couch layout gives the
-   buttons it took (RT throws, RB dodges, B is the behaviour key, LB
-   recentres the camera). */
+   buttons it took (RT dodges, B is the behaviour key, LB recentres the
+   camera). */
 extern void Couch_AddInput(U32 *input);
 /* Before the fold in every other poll: in a conversation (`inDialogue`) takes
    B out of the pad's keys, so it does nothing there. */

@@ -36,7 +36,7 @@ static const T_SETTING CouchSettings[] = {
      SETTING_RECORDED, SETTING_BEFORE(0), SETTING_ABSENT_BEFORE},
     {"GamepadCouchRunToggle", NULL, "pad_couch_run", &CouchRunToggle, SETTING_TRUTHY, COUCH_RUN_TOGGLE_DEFAULT, 0, 1,
      NULL, NULL, NULL, NULL,
-     "Couch controls: 1 = a right-trigger press runs until the hero stops, 0 = run while the trigger is held",
+     "Couch controls: 1 = an L3 click runs until the hero stops, 0 = run while L3 is held",
      SETTING_RECORDED, SETTING_BEFORE_NONE},
 };
 #define COUCH_SETTING_COUNT ((S32)(sizeof(CouchSettings) / sizeof(CouchSettings[0])))
@@ -48,14 +48,14 @@ static S32 CouchSettingOn(void) {
 }
 
 /* The layout's buttons in play. Only on foot in the everyday four: the buggy
-   and the wagon drive on the triggers (RT ahead, LT back), and a suit, a
-   jetpack or the horn keep every button they have without the setting. */
+   drives on the triggers (RT ahead, LT back), and a suit, a jetpack or the
+   horn keep every button they have without the setting. */
 static S32 CouchActive(void) {
     return CouchSettingOn() && s_onFoot;
 }
 
 void Couch_TakeTriggers(void) {
-    S32 throwDown;
+    S32 dodgeDown;
 
     s_padInput = 0;
     if (!CouchActive()) {
@@ -65,13 +65,12 @@ void Couch_TakeTriggers(void) {
     }
 
     /* The couch layout, taken out of the bindings so nothing fires twice:
-       LT fights, L3 runs, RT throws, RB dodges, B is the behaviour key (the
-       Discreet toggle) and LB recentres the camera. */
-    Joystick_TakeTriggers(&s_fight, &throwDown);
+       LT fights, L3 runs, RT dodges, B is the behaviour key (the Discreet
+       toggle) and LB recentres the camera. RB throws, as its binding does
+       here and in every other mode. */
+    Joystick_TakeTriggers(&s_fight, &dodgeDown);
     s_run = Joystick_TakeKey(K_GAMEPAD_LSTICK_BTN);
-    if (throwDown)
-        s_padInput |= I_THROW;
-    if (Joystick_TakeKey(K_GAMEPAD_RSHOULDER))
+    if (dodgeDown)
         s_padInput |= I_ESQUIVE;
     if (Joystick_TakeKey(K_GAMEPAD_B))
         s_padInput |= I_COMPORTEMENT;

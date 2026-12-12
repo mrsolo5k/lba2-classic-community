@@ -53,6 +53,7 @@ static const GroupDef kGroups[] = {
      {LABEL(MENU_LABEL_MORE_GROUP_AUTO_CAMERA), HELP(MENU_HELP_MORE_GROUP_AUTO_CAMERA), false}},
     {"mouse_confine", {LABEL(MENU_LABEL_MORE_GROUP_MOUSE), HELP(MENU_HELP_MORE_GROUP_MOUSE), true}},
     {"pad_deadzone", {LABEL(MENU_LABEL_MORE_GROUP_GAMEPAD), HELP(MENU_HELP_MORE_GROUP_GAMEPAD), true}},
+    {"pad_steer", {LABEL(MENU_LABEL_MORE_GROUP_STICK_STEER), HELP(MENU_HELP_MORE_GROUP_STICK_STEER), true}},
     {"quality", {LABEL(MENU_LABEL_MORE_GROUP_GRAPHICS), HELP(MENU_HELP_MORE_GROUP_GRAPHICS), true}},
     {"snd_cd", {LABEL(MENU_LABEL_MORE_GROUP_SOUND), HELP(MENU_HELP_MORE_GROUP_SOUND), true}},
     {"scene_keep", {LABEL(MENU_LABEL_MORE_GROUP_SCENES), HELP(MENU_HELP_MORE_GROUP_SCENES), true}},
@@ -138,6 +139,8 @@ static const RowDef kRowDefs[] = {
     {"cam_mouse_drag", TUNING_CHOICE, 1, {"Free orbit", "Right-drag"}, false, false, NULL},
     {"cam_glide", TUNING_NUMBER, 5, {NULL}, false, false, NULL},
     {"pad_deadzone", TUNING_NUMBER, 500, {NULL}, false, false, NULL},
+    {"pad_steer", TUNING_TOGGLE, 1, {NULL}, true, true, NULL},        // stick steering (STICKSTEER.H)
+    {"pad_steer_turn", TUNING_NUMBER, 16, {NULL}, true, false, NULL}, // its tuning
     {"gfx_renderer", TUNING_CHOICE, 1, {"Software", "OpenGL/ES", "SDL3 GPU"}, false, false, NULL},
     {"quality", TUNING_NUMBER, 1, {NULL}, false, false, QualityNext},
     {"gpuscene", TUNING_TOGGLE, 1, {NULL}, true, false, NULL}, // phased GPU scene layers

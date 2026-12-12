@@ -78,6 +78,7 @@ MENU_LABEL_DEFAULT	Default	Défaut	Standard	Por defecto	Predefinito	Padrão
 MENU_LABEL_MORE_GROUP_AUTO_CAMERA	Auto camera	Caméra Auto	Auto-Kamera	Cámara Auto	Telecamera Auto	Câmara Auto
 MENU_LABEL_MORE_GROUP_MOUSE	Mouse	Souris	Maus	Ratón	Mouse	Rato
 MENU_LABEL_MORE_GROUP_GAMEPAD	Gamepad	Manette	Gamepad	Mando	Controller	Comando
+MENU_LABEL_MORE_GROUP_STICK_STEER	Stick steering	Direction au stick	Stick-Lenkung	Dirección con el stick	Sterzo con lo stick	Direção pelo analógico
 MENU_LABEL_MORE_GROUP_GRAPHICS	Graphics	Graphismes	Grafik	Gráficos	Grafica	Gráficos
 MENU_LABEL_MORE_GROUP_SOUND	Sound	Son	Ton	Sonido	Audio	Som
 MENU_LABEL_MORE_GROUP_SCENES	Scenes	Scènes	Szenen	Escenas	Scene	Cenas

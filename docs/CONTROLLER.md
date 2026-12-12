@@ -8,6 +8,21 @@ UI navigation uses fixed controls, independent of gameplay movement: the left st
 
 Keyboard navigation uses arrows and keypad 8/2/4/6. These UI controls are not configurable and have no binding editor or config entries; Options → Controls edits gameplay bindings only. See [MENU.md](MENU.md#navigation).
 
+## Stick steering
+
+Off by default, the original steers like a tank: up walks forward, left and right turn the hero where he stands. Stick steering (cfg `GamepadStickSteer`, cvar `pad_steer`) makes the left stick point the way the hero walks instead. It is Experimental, and its switch is the Stick steering group of More options (Options → Advanced options → More options). A push past the deadzone names a direction on screen; he turns toward it, on the spot first if it is more than a quarter-turn and a half behind him, and walks there. The code is [SOURCES/STICKSTEER.CPP](../SOURCES/STICKSTEER.CPP), its angle arithmetic [SOURCES/STICKSTEER_MATH.H](../SOURCES/STICKSTEER_MATH.H), host tested in `tests/stick_steer`.
+
+- **Indoors** the isometric screen has one fixed orientation, so stick up walks up the screen and right walks right, with the projection's flattened diagonals taken into account.
+- **Outdoors** the direction is relative to where the camera looks. The camera's heading is taken when the stick is pushed and held until it returns to centre, the right stick orbits the camera, or the scene changes, so the Auto camera swinging round behind the hero does not change what the stick means mid-stride.
+- **Speed** is still the behaviour's: the walk is the animation's, as in the original, and the stick only chooses the direction. There is no walking backwards; down walks toward the camera.
+- **Where it does not apply:** ladders (up climbs, down descends), mid-jump and while an animation owns the hero's rotation (he keeps his heading), the buggy, and the menus. The keyboard, the D-pad and the triggers keep their bindings.
+- **Recording:** a session recording does not carry the left stick's axes, so a replay of a steered session diverges.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `GamepadStickSteer` | 0 | 1 = left stick points the way the hero walks; 0 = tank turning, the original |
+| `GamepadStickSteerTurn` | 112 | how fast he turns toward the stick, in angle units a step (4096 to the turn, 16-1024) |
+
 ## Manual camera (Auto camera mode)
 
 In exterior scenes with Auto camera (`FollowCamera`) on, the player can orbit,
@@ -109,6 +124,7 @@ completes names.
 | `cam_stick_analog` | analog right-stick camera in Auto cam (off = digital bindings) |
 | `cam_stick_max_x` / `cam_stick_max_y` | right-stick orbit / elevation speed ceiling (at sens 10) |
 | `pad_deadzone` | gamepad stick deadzone (SDL units) |
+| `pad_steer` / `pad_steer_turn` | stick steering on/off / its turn speed (see [Stick steering](#stick-steering)) |
 | `cam_mouse` / `cam_mouse_drag` | mouse camera enable / right-drag vs free orbit |
 | `mouse_confine` | keep the cursor in the window: 0 never, 1 fullscreen, 2 always |
 | `cam_mouse_x` / `cam_mouse_y` | mouse orbit / elevation sensitivity (1-10) |

@@ -33,6 +33,11 @@ S32 JoystickIsPresent(void);
 // (EXTFUNC) when it owns the right stick.
 void JoystickGetRightStick(S16 *x, S16 *y);
 
+// Raw left-stick axes (SDL units, -32767..32767, Y+ = down), cached each frame
+// by UpdateJoystick. Writes 0,0 when no pad is open. Used by stick steering
+// (STICKSTEER.CPP). A session recording does not carry them.
+void JoystickGetLeftStick(S16 *x, S16 *y);
+
 // Session recording and the `stick` console command: put the three values back that
 // UpdateJoystick derives and clears on every poll. Called between that clear and the
 // read, which is where the input poll's hooks sit.

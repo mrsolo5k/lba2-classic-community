@@ -15,9 +15,10 @@
 #include "../FOLLOWCAM.H"           // cam_* cvars and the camtrace toggle
 #include "../OPTIONS/OPTIONS_RUN.H" // Options_RegisterCommands (menutrace)
 #include "../PLAYACF.H"
-#include "../RETAILFIX.H" // fix_* cvars
-#include "../SCENEKEEP.H" // scene_keep
-#include "../INCRUST.H"   // InitIncrustDisp (lightning)
+#include "../RETAILFIX.H"  // fix_* cvars
+#include "../SCENEKEEP.H"  // scene_keep
+#include "../INCRUST.H"    // InitIncrustDisp (lightning)
+#include "../STICKSTEER.H" // pad_steer
 #include <POLYGON/POLYFILT.H>
 
 extern S32 GfxDitherShading;
@@ -3105,6 +3106,7 @@ void Console_RegisterAll(void) {
     FollowCam_RegisterCvars();
     RetailFix_RegisterCvars();
     SceneKeep_RegisterCvars();
+    StickSteer_RegisterCvars();
     ConfigFile_RegisterCvars();
     Audio_RegisterCvars();
 }

@@ -13,6 +13,7 @@ divergence.
     scripts/dev/dump_recording.py session.rec ticks      # tick, TimerRefHR, hash[, world, view]
     scripts/dev/dump_recording.py session.rec analog     # polls carrying mouse or stick
     scripts/dev/dump_recording.py session.rec device     # where the input device changed
+    scripts/dev/dump_recording.py session.rec lstick     # where the left stick moved (v18+)
     scripts/dev/dump_recording.py session.rec clock      # what the game clock did, per tick
     scripts/dev/dump_recording.py session.rec tele       # the values the digest mixes
     scripts/dev/dump_recording.py session.rec tele-changing   # only the ones that ever move
@@ -145,6 +146,7 @@ REC_KEY = 0x50   # keyframe: u32 tick, u16 count (v12+), then count * s32
 REC_TELE = 0x51  # verbose telemetry: u32 tick, u16 count, then count * s32
 REC_CMD = 0x40   # console command: u32 tick, u16 len, then len bytes
 REC_DEVICE = 0x52  # input device changed: u8, the new LastInputWasKeyboard
+REC_LSTICK = 0x54  # v18+: s16 lsx, s16 lsy, the left stick's axes when they change
 REC_SPLIT = 0x53   # v15+: u32 tick, u64 world hash, u64 view hash, behind each tick record (v16 moved the hero's drawn bits to view)
 REC_SYNC = 0x60  # sync marker: u32 magic, u32 poll, u32 tick
 SYNC_MAGIC = 0x53594E43  # "SYNC"
@@ -195,6 +197,9 @@ def parse(path):
     # (poll, value) each time LastInputWasKeyboard changed. The value the session
     # started on is in the header, not here, so an empty list means it never moved.
     devices = []
+    # (poll, lsx, lsy) each time the left stick's axes changed (format 18+). Empty for an
+    # older file, whose stick reads as centred throughout.
+    lsticks = []
     # tick -> (world, view), from format 15. Empty for an older file, which carries none.
     splits = {}
     held = None  # last analog tuple written, for the version >= 13 hold-last rule
@@ -209,7 +214,7 @@ def parse(path):
         if got is None:
             print("start snapshot at byte %d does not close; the rest is unreadable" % p)
             return (header, polls, ticks, keys, cmds, teles, syncs, snaps, analog,
-                    devices, splits)
+                    devices, splits, lsticks)
         snaps["start"] = got[1]
         p = got[2]
 
@@ -246,6 +251,10 @@ def parse(path):
             elif flags == REC_DEVICE:
                 devices.append((polls, data[p]))
                 p += 1
+            elif flags == REC_LSTICK:
+                lsx, lsy = struct.unpack_from("<hh", data, p)
+                p += 4
+                lsticks.append((polls, lsx, lsy))
             elif flags == REC_SPLIT:
                 tick, world, view = struct.unpack_from("<IQQ", data, p)
                 p += 20
@@ -313,7 +322,8 @@ def parse(path):
             print("truncated at byte %d" % start)
             break
 
-    return header, polls, ticks, keys, cmds, teles, syncs, snaps, analog, devices, splits
+    return (header, polls, ticks, keys, cmds, teles, syncs, snaps, analog, devices, splits,
+            lsticks)
 
 
 def write_saves(path, snaps):
@@ -495,7 +505,7 @@ def main(argv):
     path = argv[1]
     what = argv[2] if len(argv) > 2 else "all"
     (header, polls, ticks, keys, cmds, teles, syncs, snaps, analog,
-     devices, splits) = parse(path)
+     devices, splits, lsticks) = parse(path)
 
     if what == "saves":
         write_saves(path, snaps)
@@ -509,9 +519,9 @@ def main(argv):
     # wrote one on nearly every poll.
     wrote = sum(1 for a in analog if a[7])
     print("polls=%d ticks=%d keyframes=%d telemetry=%d cmds=%d syncs=%d analog=%d "
-          "analog_held=%d devices=%d splits=%d"
+          "analog_held=%d devices=%d splits=%d lsticks=%d"
           % (polls, len(ticks), len(keys), len(teles), len(cmds), syncs, wrote,
-             len(analog) - wrote, len(devices), len(splits)))
+             len(analog) - wrote, len(devices), len(splits), len(lsticks)))
     # No end snapshot means the session did not stop cleanly, which is worth saying
     # rather than leaving to be noticed.
     print("savegames: start %s, end %s"
@@ -527,6 +537,12 @@ def main(argv):
         for poll, value in devices:
             print("  device @poll %d: %s"
                   % (poll, "keyboard" if value else "not keyboard"))
+
+    if what == "lstick":
+        # A row is a change, and the axes hold until the next one: the poll after a row
+        # that is not on the list carried the same pair.
+        for poll, lsx, lsy in lsticks:
+            print("lstick @poll %d: lsx %d lsy %d" % (poll, lsx, lsy))
 
     if what in ("all", "cmds"):
         for tick, line in cmds:

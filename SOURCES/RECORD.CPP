@@ -24,8 +24,8 @@
  *
  * Records that stand outside that encoding are told apart by the flags byte being
  * above 0x1F. 0x60 is a sync marker (see below), 0x50 is a keyframe: u32 tick, u16
- * count, then count * s32, and 0x52 is the input device: u8, the new value of
- * LastInputWasKeyboard.
+ * count, then count * s32, 0x52 is the input device: u8, the new value of
+ * LastInputWasKeyboard, and 0x54 is the left stick: s16 lsx, s16 lsy (format 18+).
  *
  * What a new record type costs, because its length is not carried outside its payload.
  *
@@ -129,7 +129,7 @@ extern "C" {
 /* ---- live state ---------------------------------------------------------- */
 
 #define REC_MAGIC "LBA2REC"
-#define REC_VERSION 17
+#define REC_VERSION 18
 
 /* The oldest format this build still reads. Optional poll fields and additional record
    types leave older recordings readable, so an older recording reads the same as
@@ -279,6 +279,26 @@ extern "C" {
 #define REC_SPLIT 0x53
 #define REC_SPLIT_COMPARED_FROM 16
 
+/* The left stick's raw axes, s16 lsx and s16 lsy, written ahead of a poll's flags byte
+ * whenever they differ from the last pair written, as REC_DEVICE is.
+ *
+ * The four direction scancodes the stick emits are in the key table every poll carries,
+ * and the bindings and the menus read nothing else. Stick steering (STICKSTEER.H) reads
+ * the axes themselves and makes them the hero's heading, so a replay without them steers
+ * him by whatever the replaying machine's stick says -- centred, on a machine with no
+ * pad -- and diverges on the first step he takes.
+ *
+ * Its own record rather than more bytes in the analog block, because the block's length
+ * is fixed by its flag bit. A file with no such record reads as a centred stick
+ * throughout. Written muted (0, 0) while the console is open, for the reason the poll's
+ * own sample is.
+ *
+ * Added in format 18, which is why that version exists: an older build's dispatch is a
+ * whitelist and would lose its place at this type rather than step over it, so the
+ * version is what makes such a build refuse the file outright. The floor stays where it
+ * was. */
+#define REC_LSTICK 0x54
+
 /* The savegames the file carries: the state the session started from, written once
  * between the header and the first record, and the state it finished at, appended when
  * it stops. Framed by RECORD_FORMAT.H, which is also where the reasoning about a torn
@@ -319,6 +339,8 @@ static U8 s_prevKeys[TABKEYS_NUM_KEYS];
    block and must be written, where comparing against zero would drop it and leave the
    button down for the rest of the replay. */
 static S32 s_prevAnalog[6];
+/* The left stick's last WRITTEN pair (REC_LSTICK), compared on the same rule. */
+static S16 s_prevLsx = 0, s_prevLsy = 0;
 static S32 s_prevKey = 0;
 static S32 s_menuSample = -1;
 static U32 s_prevSrcDelta = 0xFFFFFFFFu;
@@ -364,6 +386,7 @@ static long s_pollsThisTick = 0;
 
 /* Replay-side current sample, re-applied by the mouse hook. */
 static S16 s_rsx = 0, s_rsy = 0;
+static S16 s_lsx = 0, s_lsy = 0;
 static U32 s_padFirst = 0;
 static S32 s_mdx = 0, s_mdy = 0, s_click = 0;
 /* The device the recording says the player was last on, and what the writer last wrote.
@@ -1518,6 +1541,7 @@ static int record_begin(const char *path, int haveSnapshot) {
 
     memset(s_prevKeys, 0, sizeof s_prevKeys);
     memset(s_prevAnalog, 0, sizeof s_prevAnalog);
+    s_prevLsx = s_prevLsy = 0;
     s_prevKey = 0;
     s_menuSample = -1;
     s_prevSrcDelta = 0xFFFFFFFFu;
@@ -2001,6 +2025,21 @@ static void record_poll(void) {
         }
     }
 
+    /* Ahead of the flags byte too, and muted with the sample: the stick is gameplay input
+       once stick steering reads it. */
+    {
+        S16 lsx = 0, lsy = 0;
+        if (!mute)
+            JoystickGetLeftStick(&lsx, &lsy);
+        if (lsx != s_prevLsx || lsy != s_prevLsy) {
+            s_prevLsx = lsx;
+            s_prevLsy = lsy;
+            put8(REC_LSTICK);
+            put16((U16)lsx);
+            put16((U16)lsy);
+        }
+    }
+
     put8(flags);
     if (flags & 0x01) {
         put8((U8)(nchg > 255 ? 255 : nchg));
@@ -2407,6 +2446,7 @@ static void replay_inject(void) {
     MenuInput_SetReplaySample(s_menuSample);
     Key = s_prevKey;
     Joystick_SetReplayState(s_padFirst, s_rsx, s_rsy);
+    Joystick_SetLeftStick(s_lsx, s_lsy);
     /* Restoring the axes is only half of it: the analog camera asks whether a pad is
        there before it reads them, so a pad session replayed on a machine with none puts
        the values back into a run that never looks. Presence is taken from the axes
@@ -2414,7 +2454,7 @@ static void replay_inject(void) {
        session starts and the only thing gated on presence does nothing with a centred
        stick, so a poll that carries no deflection and a poll with no pad behind it are
        the same poll as far as the game is concerned. */
-    Joystick_SetVirtualPad(s_rsx != 0 || s_rsy != 0);
+    Joystick_SetVirtualPad(s_rsx != 0 || s_rsy != 0 || s_lsx != 0 || s_lsy != 0);
     /* Where a motion event would have put it, so ManageMouse drains it on this frame's
        own schedule. Overwrites rather than adds: a mouse moved over the window during a
        replay must not reach the game. */
@@ -2523,7 +2563,8 @@ static int replay_poll(void) {
         return 0;
     }
     if (flags > 0x1F && flags != REC_SYNC && flags != REC_KEY && flags != REC_TELE &&
-        flags != REC_DEVICE && flags != REC_SPLIT && flags != 0x40 && flags != REC_SNAP_START &&
+        flags != REC_DEVICE && flags != REC_LSTICK && flags != REC_SPLIT && flags != 0x40 &&
+        flags != REC_SNAP_START &&
         !(flags & 0x80)) {
         if (!replay_resync()) {
             s_eof = 1;
@@ -2568,6 +2609,12 @@ static int replay_poll(void) {
             if (!get8(&d))
                 return 0;
             s_device = d ? 1 : 0;
+        } else if (flags == REC_LSTICK) {
+            U16 a, b;
+            if (!get16(&a) || !get16(&b))
+                return 0;
+            s_lsx = (S16)a;
+            s_lsy = (S16)b;
         } else if (flags == REC_SPLIT) {
             /* The tick path reads it behind its tick record; met here only after a
                resync or a stale poll, where its tick has gone by. */
@@ -2768,6 +2815,7 @@ static void replay_begin(void) {
     memset(s_prevKeys, 0, sizeof s_prevKeys);
     s_prevKey = 0;
     s_rsx = s_rsy = 0;
+    s_lsx = s_lsy = 0;
     s_padFirst = 0;
     s_mdx = s_mdy = s_click = 0;
     s_prevSrcDelta = 0;

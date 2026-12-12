@@ -397,6 +397,11 @@ void Joystick_SetRightStick(S16 x, S16 y) {
     s_rstickY = y;
 }
 
+void Joystick_SetLeftStick(S16 x, S16 y) {
+    s_lstickX = x;
+    s_lstickY = y;
+}
+
 /* Restoring the axes is not enough on its own: the analog camera asks whether a pad is
    there before it reads them, so a pad session replayed on a machine with none put the
    values back and then skipped the code that reads them. Presence is a property of the
@@ -452,8 +457,8 @@ void JoystickGetRightStick(S16 *x, S16 *y) {
 }
 
 //***************************************************************************
-// Raw left-stick axes (SDL units, Y+ = down) from the last poll. 0,0 when no
-// pad is open. Stick steering reads these; the
+// Raw left-stick axes (SDL units, Y+ = down) from the last poll, or what a
+// replay put back. 0,0 when no pad is open. Stick steering reads these; the
 // stick's digital scancodes are emitted as well, for the bindings and the menus.
 void JoystickGetLeftStick(S16 *x, S16 *y) {
     if (x != NULL)

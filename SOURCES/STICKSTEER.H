@@ -27,8 +27,8 @@ struct T_SETTING; /* SETTINGS.H; a pointer to a table needs no more */
  * Only the left stick is read. The keyboard, the D-pad and the triggers keep
  * their bindings and steer like a tank, and so does the stick wherever it is
  * not the hero walking: ladders (up climbs, down descends), mid-jump, the
- * buggy, the menus. A session recording does not carry the stick's axes, so a
- * replay of a steered session diverges.
+ * buggy, the menus. A session recording carries the stick's axes (RECORD.CPP,
+ * REC_LSTICK), so a steered session replays.
  *
  * An enhancement: off by default. Off, none of this runs. */
 

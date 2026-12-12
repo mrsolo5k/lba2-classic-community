@@ -16,7 +16,7 @@ Off by default, the original steers like a tank: up walks forward, left and righ
 - **Outdoors** the direction is relative to where the camera looks. The camera's heading is taken when the stick is pushed and held until it returns to centre, the right stick orbits the camera, or the scene changes, so the Auto camera swinging round behind the hero does not change what the stick means mid-stride.
 - **Speed** is still the behaviour's: the walk is the animation's, as in the original, and the stick only chooses the direction. There is no walking backwards; down walks toward the camera.
 - **Where it does not apply:** ladders (up climbs, down descends), mid-jump and while an animation owns the hero's rotation (he keeps his heading), the buggy, and the menus. The keyboard, the D-pad and the triggers keep their bindings.
-- **Recording:** a session recording does not carry the left stick's axes, so a replay of a steered session diverges.
+- **Recording:** a session recording carries the left stick's axes (format 18, [RECORDING.md](RECORDING.md#what-a-recording-contains)), so a steered session replays as it was played.
 
 | Key | Default | Description |
 |-----|---------|-------------|

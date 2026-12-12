@@ -400,6 +400,7 @@ wrong.
 | Gameplay keyboard/gamepad binding tables | A replay borrows both tables for its duration and returns the player's own on exit. UI navigation uses fixed physical keys, not binding tables; recordings made with gameplay-driven UI directions can diverge when replayed through a modal |
 | Controller binding context | `bindings.context` carries the modal Circle remapping mode, gameplay/modal selection and physical release latch. Replay borrows and restores them with the tables, so handheld recordings retain Circle's modal Return action on desktop builds. Older recordings without the field keep the replaying run's controller mode and report that limitation; malformed or unsupported context metadata is refused before replay starts |
 | UI release latch | `input.menu_suppressed` carries directions suppressed until release, so starting replay does not discard an unsuppressed first UI press |
+| The left stick's raw axes | From format 18, a `0x54` record (`s16 lsx`, `s16 lsy`) ahead of the poll where they changed. The stick's direction scancodes ride the key table; the axes are what stick steering (`pad_steer`, [CONTROLLER.md](CONTROLLER.md#stick-steering)) reads, so a steered session replays only with them. A recording without any reads as a centred stick |
 | UI input samples | From format 17, poll flag `0x10` carries one byte when fixed UI directions or console isolation change. This preserves held directions hidden from the gameplay key stream while the console is open, including its closing frame; replay keeps them suppressed until release |
 | A savegame at each end | Where the session started, and where it finished. Both inside the file |
 | An FNV-1a digest of simulation state, per tick | Scene, hero, camera, the other actors, the open modal, and all 336 script variables |
@@ -424,7 +425,7 @@ They are framed so a run that dies mid-write leaves a file that still reads up t
 finished writing:
 
 ```
-LBA2REC 17 + key=value header lines, ending in a blank line
+LBA2REC 18 + key=value header lines, ending in a blank line
 [0x70][u32 len][savegame][u32 len][magic]   the state the session started from
 ... polls, ticks, keyframes, telemetry, commands, sync markers, flushed every tick ...
 [0x71][u32 len][savegame][u32 len][magic]   the state it ended at

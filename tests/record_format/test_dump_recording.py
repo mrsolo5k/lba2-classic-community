@@ -1,4 +1,4 @@
-"""Poll UI samples must not shift the offline reader's next record."""
+"""Poll UI samples and left-stick records must not shift the offline reader's next record."""
 
 import contextlib
 import importlib.util
@@ -14,10 +14,13 @@ spec = importlib.util.spec_from_file_location(
 reader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reader)
 
-stream = bytearray(b"LBA2REC 17\n\n")
+stream = bytearray(b"LBA2REC 18\n\n")
 for poll in range(70):
     if poll == 64:
         stream += struct.pack("<BIII", reader.REC_SYNC, reader.SYNC_MAGIC, poll, 1)
+    if poll % 7 == 3:
+        # The left stick sits ahead of its poll's flags byte, on both sides of the marker.
+        stream += struct.pack("<Bhh", reader.REC_LSTICK, poll * 100, -poll * 100)
     stream += bytes([0x1F])
     stream += struct.pack("<BHB", 1, 82, poll & 1)
     stream += struct.pack("<i", 82)
@@ -37,6 +40,8 @@ with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder:
     assert parsed[2] == [(1, 1000, 123)], parsed[2]
     assert parsed[6] == 1, parsed[6]
     assert len(parsed[8]) == 140, len(parsed[8])
+    want = [(p * 2, p * 100, -p * 100) for p in range(70) if p % 7 == 3]
+    assert parsed[11] == want, parsed[11]
 
     for legacy in ("legacy-v10.rec", "legacy-v13.rec"):
         parsed = reader.parse(str(root / "tests/automation/recordings" / legacy))

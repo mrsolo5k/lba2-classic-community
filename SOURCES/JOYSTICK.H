@@ -35,7 +35,7 @@ void JoystickGetRightStick(S16 *x, S16 *y);
 
 // Raw left-stick axes (SDL units, -32767..32767, Y+ = down), cached each frame
 // by UpdateJoystick. Writes 0,0 when no pad is open. Used by stick steering
-// (STICKSTEER.CPP). A session recording does not carry them.
+// (STICKSTEER.CPP); a session recording carries them (RECORD.CPP, REC_LSTICK).
 void JoystickGetLeftStick(S16 *x, S16 *y);
 
 // Session recording and the `stick` console command: put the three values back that
@@ -46,6 +46,11 @@ void Joystick_SetReplayState(U32 firstPressed, S16 rsx, S16 rsy);
 // Put the cached axes back after UpdateJoystick has cleared them, without touching the
 // first-pressed scancode: a stick is not a button and must not claim to be one.
 void Joystick_SetRightStick(S16 x, S16 y);
+
+// The same for the left stick's axes, for a replay.
+// The four direction scancodes UpdateJoystick derives from them are in the key table and
+// are put back with it, so this does not touch them.
+void Joystick_SetLeftStick(S16 x, S16 y);
 
 // Report a pad as present without one being plugged in. The analog camera is the only
 // thing gated on presence, so this is what lets a replayed or injected right stick

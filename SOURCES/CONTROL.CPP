@@ -2313,40 +2313,81 @@ static void control_wheel_apply(void) {
 
 static S16 s_stick_x = 0, s_stick_y = 0;
 static T_ControlSpan s_stick_span;
+/* The left stick's hold, apart from the right's so the two can run together: stick
+   steering under an orbiting camera is the case worth driving. */
+static S16 s_lstick_x = 0, s_lstick_y = 0;
+static T_ControlSpan s_lstick_span;
 
 void Control_StickClear(void) {
     s_stick_x = s_stick_y = 0;
     s_stick_span.end = 0;
+    s_lstick_x = s_lstick_y = 0;
+    s_lstick_span.end = 0;
     Joystick_SetVirtualPad(0);
+}
+
+/* Re-arming one stick drops the pad's presence unless the other stick's hold stands,
+   as a lone hold always has. */
+static void control_stick_rearm(T_ControlSpan *span, const T_ControlSpan *other) {
+    span->end = 0;
+    if (other->end == 0)
+        Joystick_SetVirtualPad(0);
 }
 
 int Control_StickHold(S16 x, S16 y, U32 durPolls) {
     if (durPolls == 0)
         return 0;
-    Control_StickClear();
+    control_stick_rearm(&s_stick_span, &s_lstick_span);
     s_stick_x = x;
     s_stick_y = y;
     span_arm(&s_stick_span, durPolls);
     return 1;
 }
 
-static void control_stick_apply(void) {
-    switch (span_phase(&s_stick_span)) {
+int Control_LeftStickHold(S16 x, S16 y, U32 durPolls) {
+    if (durPolls == 0)
+        return 0;
+    control_stick_rearm(&s_lstick_span, &s_stick_span);
+    s_lstick_x = x;
+    s_lstick_y = y;
+    span_arm(&s_lstick_span, durPolls);
+    return 1;
+}
+
+/* 1 while the hold is live, 0 when it is not (yet or any more). An ended hold centres
+   its stick and says so in *ended. */
+static int control_stick_side(T_ControlSpan *span, S16 *x, S16 *y, int *ended) {
+    switch (span_phase(span)) {
     case SPAN_ENDED:
-        Control_StickClear();
-        return;
+        *x = *y = 0;
+        span->end = 0;
+        *ended = 1;
+        return 0;
     case SPAN_LIVE:
-        break;
+        return 1;
     default:
-        return;
+        return 0;
     }
+}
+
+static void control_stick_apply(void) {
+    int ended = 0;
+    int right = control_stick_side(&s_stick_span, &s_stick_x, &s_stick_y, &ended);
+    int left = control_stick_side(&s_lstick_span, &s_lstick_x, &s_lstick_y, &ended);
 
     /* UpdateJoystick clears the cached axes on every poll before this runs, so this
        re-applies on each rather than setting once, which is what a real pad's poll does.
-       Presence comes with it: the analog camera asks whether a pad is there before it
-       reads the axes, so without it the values would land in a run that never looks. */
-    Joystick_SetVirtualPad(1);
-    Joystick_SetRightStick(s_stick_x, s_stick_y);
+       Presence comes with it: the analog camera and stick steering ask whether a pad is
+       there before they read the axes, so without it the values would land in a run
+       that never looks. */
+    if (right)
+        Joystick_SetRightStick(s_stick_x, s_stick_y);
+    if (left)
+        Joystick_SetLeftStick(s_lstick_x, s_lstick_y);
+    if (right || left)
+        Joystick_SetVirtualPad(1);
+    else if (ended && s_stick_span.end == 0 && s_lstick_span.end == 0)
+        Joystick_SetVirtualPad(0);
 }
 
 /* A --boot run that quits on its own, whose scripts are done and whose keys are up while

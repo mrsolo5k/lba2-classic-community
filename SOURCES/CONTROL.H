@@ -324,7 +324,12 @@ void Control_WheelClear(void);
    than setting once, and a real pad plugged in at the same time will overwrite it. */
 int Control_StickHold(S16 x, S16 y, U32 durPolls);
 
-/* Centre it and stop reporting a pad (console `stick off`). */
+/* The same for the left stick (console `stick left`), apart from the right's so the two
+   can be held together. Only the axes: the direction scancodes the stick also emits are
+   `key`'s. Stick steering (STICKSTEER.H) is what reads the axes. */
+int Control_LeftStickHold(S16 x, S16 y, U32 durPolls);
+
+/* Centre both and stop reporting a pad (console `stick off`). */
 void Control_StickClear(void);
 
 /* Replace the timeline with a single hold of `mask` for `durTicks` ticks

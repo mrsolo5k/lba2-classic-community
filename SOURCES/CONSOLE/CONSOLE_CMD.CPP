@@ -2423,17 +2423,24 @@ static void cmd_wheel(int argc, const char *argv[]) {
     Console_Print("wheel: %ld notch(es) in %ld poll(s) (now %u)", notches, delay, (unsigned)Control_KeyPollCount());
 }
 
-/* stick <x> <y> [polls] | stick off: hold the gamepad right stick, in SDL axis units
-   (-32767..32767, deadzone in JoystickDeadzone). Reports a pad present while it runs,
-   because the analog camera asks before it reads the axes. The left stick is not here:
-   it reaches the game as scancodes in the key table, which `key` already covers. */
+/* stick [left] <x> <y> [polls] | stick off: hold a gamepad stick, the right one unless
+   `left` is given, in SDL axis units (-32767..32767, deadzone in JoystickDeadzone).
+   Reports a pad present while it runs, because the analog camera and stick steering ask
+   before they read the axes. `left` holds the left stick's axes only, which is what stick
+   steering reads; the direction scancodes the stick also emits are `key`'s. */
 static void cmd_stick(int argc, const char *argv[]) {
+    int left = 0;
+    if (argc >= 2 && !strcasecmp(argv[1], "left")) {
+        left = 1;
+        argc--;
+        argv++;
+    }
     if (argc < 2) {
-        Console_Print("Usage: stick <x> <y> [polls] | stick off");
-        Console_Print("SDL axis units, -32767..32767. Right stick only (the left is keys).");
+        Console_Print("Usage: stick [left] <x> <y> [polls] | stick off");
+        Console_Print("SDL axis units, -32767..32767. The right stick unless `left` is given.");
         return;
     }
-    if (!strcasecmp(argv[1], "off")) {
+    if (!left && !strcasecmp(argv[1], "off")) {
         Control_StickClear();
         Console_Print("stick: centred");
         return;
@@ -2457,12 +2464,12 @@ static void cmd_stick(int argc, const char *argv[]) {
         return;
     }
 
-    if (!Control_StickHold((S16)x, (S16)y, (U32)polls)) {
+    if (!(left ? Control_LeftStickHold : Control_StickHold)((S16)x, (S16)y, (U32)polls)) {
         Console_Print("stick: could not schedule");
         return;
     }
-    Console_Print("stick: (%ld, %ld) for %ld poll(s) (now %u)", x, y, polls,
-                  (unsigned)Control_KeyPollCount());
+    Console_Print("stick: %s (%ld, %ld) for %ld poll(s) (now %u)", left ? "left" : "right", x, y,
+                  polls, (unsigned)Control_KeyPollCount());
 }
 
 /* inputflow [reset]: the per-boundary input counters (SYSTEM/INPUT_FLOW.H).
@@ -3021,12 +3028,13 @@ void Console_RegisterAll(void) {
                               "reports the gap: events against polled state, polled state against "
                               "action bits, action edges against frames the simulation stepped.");
 
-    Console_RegisterCommandEx("stick", cmd_stick, "Hold the gamepad right stick",
-                              "stick <x> <y> [polls] | stick off",
+    Console_RegisterCommandEx("stick", cmd_stick, "Hold a gamepad stick",
+                              "stick [left] <x> <y> [polls] | stick off",
                               "SDL axis units (-32767..32767) held for N input polls, with a "
                               "pad reported present for as long as it runs, which is what the "
-                              "analog camera checks before it reads the axes. Right stick only: "
-                              "the left one reaches the game as scancodes, so `key` covers it.");
+                              "analog camera and stick steering check before they read the axes. "
+                              "The right stick unless `left` is given; `left` holds the axes "
+                              "stick steering reads, not the direction scancodes, which `key` covers.");
     Console_RegisterCommandEx("mouse", cmd_mouse, "Move the mouse, as a device does",
                               "mouse <dx> <dy> [polls] [buttons] | mouse off",
                               "Pixels per poll into the accumulator ManageMouse drains, with "

@@ -47,7 +47,7 @@ void Joystick_SetReplayState(U32 firstPressed, S16 rsx, S16 rsy);
 // first-pressed scancode: a stick is not a button and must not claim to be one.
 void Joystick_SetRightStick(S16 x, S16 y);
 
-// The same for the left stick's axes, for a replay.
+// The same for the left stick's axes, for a replay and the `stick left` console command.
 // The four direction scancodes UpdateJoystick derives from them are in the key table and
 // are put back with it, so this does not touch them.
 void Joystick_SetLeftStick(S16 x, S16 y);

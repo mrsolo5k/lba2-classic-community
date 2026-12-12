@@ -219,8 +219,8 @@ lba2cc --headless --load mysave --fixed-dt 16 --exec "cam_follow 1" \
 
 `stick <x> <y> [polls]` is the pad's half of the same thing, in SDL axis units, and it reports a
 pad present for as long as it runs because the analog camera checks for one before it reads the
-axes. Only the right stick: the left one reaches the game as scancodes, which `key` already
-covers.
+axes. `stick left <x> <y> [polls]` holds the left stick's axes the same way, for stick steering
+(`pad_steer`), which reads them; the direction scancodes the left stick also emits are `key`'s.
 
 Reach for `camnudge` when the camera is the subject and for `mouse` or `stick` when the path into
 it is: a session recording carries the two devices and not the nudge, because a recording captures

@@ -27,7 +27,7 @@ times every fixture, reports the ones over their tier's budget, and keeps the ti
 Attaching the run record to a PR that touches engine behaviour is the cheapest way to show the
 suite still passes, since CI cannot say so.
 
-119 fixtures: 55 small, 48 medium, 16 big.
+120 fixtures: 55 small, 49 medium, 16 big.
 
 | Fixture | Tier | What it pins | Also needs |
 |---|---|---|---|
@@ -112,6 +112,7 @@ suite still passes, since CI cannot say so.
 | [test_record_analog.sh](test_record_analog.sh) | medium | The analog camera survives a recording: mouse and right stick both round-trip. | - |
 | [test_record_input_device.sh](test_record_input_device.sh) | big | A recording carries which device the player was last on, so a replay saves under the name the session typed. | save fixture |
 | [test_record_replay.sh](test_record_replay.sh) | big | Session recorder: a recording replays into the same simulation it captured. | save fixture |
+| [test_record_stick_steer.sh](test_record_stick_steer.sh) | medium | Stick steering survives a recording: the left stick's axes round-trip. | - |
 | [test_release_detection.sh](test_release_detection.sh) | small | The release line reports what the config declared and what the data measures as. | - |
 | [test_res_catalog_sweep.sh](test_res_catalog_sweep.sh) | medium | Resolution catalog sweep: boot the engine at every resolution the catalog can offer and confirm each one boots, renders the resolution sub-page, and writes a frame at exactly that size. | - |
 | [test_res_switch.sh](test_res_switch.sh) | small | Runtime resolution switch: load a save, fire Res_Switch mid-session via the `--res-switch-test WxH@TICK` harness flag, run more ticks, dump state. | save fixture |
